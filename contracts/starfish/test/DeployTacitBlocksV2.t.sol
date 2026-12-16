@@ -553,8 +553,7 @@ contract DeployTacitBlocksV2Test is Test {
         d.checkGenesis(c, dep);
         vm.revertToState(snap);
         vm.deal(address(dep.chain), 1);
-        vm.expectRevert(bytes("chain: the place held ETH sent to it before it was made (see RECOVERY in this file)"));
-        d.checkGenesis(c, dep);
+        d.checkGenesis(c, dep); // ETH anyone sent to the place does not stop the deployment
         vm.deal(address(dep.chain), 0);
         DeployTacitBlocksV2.Config memory other = _copy(c);
         other.caps[1] = c.caps[1] + 1e10 * 5;
@@ -1014,7 +1013,7 @@ contract DeployTacitBlocksV2Test is Test {
         d.creationOf(c, string.concat("zirenKernel", vm.toString(n)));
     }
 
-    /// The Ziren entry's first storage slots and balance must be empty (before its first use).
+    /// The Ziren entry's first storage slots must be empty (before its first use); a balance sent to it does not matter.
     function test_theZirenEntryMustHaveEmptyStorage() public {
         address entry = address(new StreamingEntry());
         d.checkZirenEntryEmpty(entry);
@@ -1023,7 +1022,9 @@ contract DeployTacitBlocksV2Test is Test {
         d.checkZirenEntryEmpty(entry);
         vm.store(entry, bytes32(uint256(79)), bytes32(0));
         vm.deal(entry, 1);
-        vm.expectRevert(bytes("Ziren entry: holds ETH"));
+        d.checkZirenEntryEmpty(entry); // ETH anyone sent to the place does not stop the deployment
+        vm.store(entry, bytes32(uint256(79)), bytes32(uint256(1)));
+        vm.expectRevert(bytes("Ziren entry: a storage slot is not empty"));
         d.checkZirenEntryEmpty(entry);
     }
 

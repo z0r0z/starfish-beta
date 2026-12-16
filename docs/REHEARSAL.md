@@ -6,7 +6,7 @@ The deploy script on a fork of mainnet block 26643409: 50 transactions, 155,967,
 
 ## Rehearsal
 
-Fork of mainnet block 26643782 (anvil), contracts at `aa8b49cd5` with the final addresses and pins (`src/` is identical at `bef6a2274`), code-pin checks on, impersonated deployer. Both verifier legs checked real proofs.
+Fork of mainnet block 26643782 (anvil), contracts at `aa8b49cd5` with the final addresses and pins (`src/` is identical at `023bcac8c`), code-pin checks on, impersonated deployer. Both verifier legs checked real proofs.
 
 | Step | Result | Gas |
 |---|---|---|

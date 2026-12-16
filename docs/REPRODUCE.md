@@ -19,7 +19,7 @@ Optional, with your own mainnet RPC: `(cd contracts/starfish && forge test --mat
 
 ## Expected
 
-At `bef6a2274`, with Foundry v1.5.1:
+At `023bcac8c`, with Foundry v1.5.1:
 
 | Command | This package | Full source tree |
 |---|---|---|

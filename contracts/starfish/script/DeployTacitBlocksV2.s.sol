@@ -99,9 +99,9 @@ interface ICreateX {
 ///         (`checkCreationFound`, `checkCreation`); (4) send the missing ones in the script's order (turns, sp1, zirenLeg, sp1Leg, hasher,
 ///         chain, boxes, zap, calls, lens, gate) with `cast send <CreateX> "deployCreate3(bytes32,bytes)" <salt> <init code>` from the deployer, the
 ///         init code being `creationOf` for that place (the pinned creation code and its constructor arguments); (5) run `check()`.
-///         `forge script --resume` over the saved broadcast file is the other way. A place that has been sent ETH or tokens before it
-///         is made makes the genesis check refuse (the contract itself tolerates it: only the freeze reads balances): that
-///         message is the signal to stop, never to edit the check; the extra value stays with the place.
+///         `forge script --resume` over the saved broadcast file is the other way. Anyone can send ETH or tokens to a place before it
+///         is made. That does not stop a deployment (only the freeze reads balances, and it pays no more than a pool's worth):
+///         the checks warn, and the extra value stays with the place. Code and storage that are not the expected ones still refuse.
 interface ITacitSeatsTerms {
     function SEAT() external view returns (uint256);
     function SLOT_BLOCKS() external view returns (uint256);
@@ -853,10 +853,10 @@ contract DeployTacitBlocksV2 is Script {
     /// @notice That the chain just deployed holds the storage its constructor writes, as far as this reads it: its first 80 storage
     ///         slots are what they are after its constructor ran from empty (so no init code of a deployer's wrote more, as a CREATE3
     ///         address, which depends on the salt and not the init code, would not show), it stands at genesis (no block, entry,
-    ///         deposit, credit, successor, drop or caps change), holds the caps given and no ETH (and on mainnet no TAC, DAI or wstETH),
+    ///         deposit, credit, successor, drop or caps change), holds the caps given (ETH, TAC, DAI or wstETH sent to the place beforehand is warned of, not refused),
     ///         and the seats made here have the house given, no proposal and no retirement (the house is storage, not code).
     ///         The creation code the chain kept for `switchTac` (`tacCode`) is checked whole against this compile's `SwitchedTac`, its data
-    ///         past the slots included. Mapping entries are NOT checked (only the slots, these getters, the caps and the balances): outsiders who need more
+    ///         past the slots included. Mapping entries are NOT checked (only the slots, these getters and the caps): outsiders who need more
     ///         must read the creation transaction itself. Run by `deploy`, which
     ///         can say what the creation was; later the chain has moved on and `check` cannot.
     function checkGenesis(Config memory c, Deployed memory d) public {
@@ -873,14 +873,13 @@ contract DeployTacitBlocksV2 is Script {
             require(uint256(ch.capOf(asset)) == (cap > type(uint64).max ? type(uint64).max : cap), "chain: not the caps given");
             require(ch.inChain(asset) == 0 && ch.pendingIn(asset) == 0 && ch.totalOwed(asset) == 0, "chain: holds value at genesis");
         }
-        require(address(ch).balance == 0, "chain: the place held ETH sent to it before it was made (see RECOVERY in this file)");
+        if (address(ch).balance != 0) console2.log("WARNING: the chain's place was sent ETH before it was made (wei):", address(ch).balance);
         // the tokens' balances where they are the real ones (a test's stand-ins may not answer)
         if (block.chainid == 1) {
-            require(
-                IERC20Metadata(c.tac).balanceOf(address(ch)) == 0 && IERC20Metadata(c.dai).balanceOf(address(ch)) == 0
-                    && IERC20Metadata(c.wsteth).balanceOf(address(ch)) == 0,
-                "chain: the place held tokens sent to it before it was made (see RECOVERY in this file)"
-            );
+            if (
+                IERC20Metadata(c.tac).balanceOf(address(ch)) != 0 || IERC20Metadata(c.dai).balanceOf(address(ch)) != 0
+                    || IERC20Metadata(c.wsteth).balanceOf(address(ch)) != 0
+            ) console2.log("WARNING: the chain's place was sent tokens before it was made");
         }
         // seats made here: the house the deployment gave (it can change hands later, only by its own proposal, so the code check
         // cannot see it), with no proposal made and no retirement
@@ -1342,7 +1341,7 @@ contract DeployTacitBlocksV2 is Script {
         }
     }
 
-    /// @notice That the Ziren entry's first `ENTRY_SLOTS` storage slots are zero (`vm.load`, `eth_getStorageAt`): a CREATE3 address commits to
+    /// @notice That the Ziren entry's first `ENTRY_SLOTS` storage slots are zero (a balance is only warned of: anyone can send one) (`vm.load`, `eth_getStorageAt`): a CREATE3 address commits to
     ///         no init code, and the entry is native code whose constructor takes only addresses, so a constructor that wrote storage is
     ///         what this finds. It holds only before the entry's first use (`begin` and `verify` write the streaming state and
     ///         `verified[digest]`): `deployZiren` runs it right after the creation, and anyone may rerun it (`checkZirenEntryUnused()`)
@@ -1352,13 +1351,13 @@ contract DeployTacitBlocksV2 is Script {
         for (uint256 i; i < ENTRY_SLOTS; ++i) {
             require(vm.load(entry, bytes32(i)) == bytes32(0), "Ziren entry: a storage slot is not empty");
         }
-        require(entry.balance == 0, "Ziren entry: holds ETH");
+        if (entry.balance != 0) console2.log("WARNING: the Ziren entry's place was sent ETH before it was made (wei):", entry.balance);
     }
 
     /// @notice `checkZirenEntryEmpty` on the entry of `script/create3.json`, for use before its first `begin`.
     function checkZirenEntryUnused() external view {
         checkZirenEntryEmpty(readPlaces(vm.readFile(placesFile())).zirenEntry.addr);
-        console2.log("the Ziren entry's first storage slots and balance are empty (valid before its first use only)");
+        console2.log("the Ziren entry's first storage slots are empty (valid before its first use only)");
     }
 
     /// @notice The pins `json` holds (`programs/pins.json`): every one there, none zero.

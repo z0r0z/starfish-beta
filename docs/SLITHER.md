@@ -1,6 +1,6 @@
 # Slither triage
 
-Slither 0.11.6, Foundry 1.5.1, solc 0.8.39, on `contracts/starfish/src/` (identical at source commit `bef6a2274`).
+Slither 0.11.6, Foundry 1.5.1, solc 0.8.39, on `contracts/starfish/src/` (identical at source commit `023bcac8c`).
 
 Excluded: `lib/` (solady, forge-std), `sp1-praxis/Groth16Verifier.sol` (generated), tests, scripts, `fv/`. Low, informational and optimization detectors off. The generated Ziren entry and kernels have no Solidity source here and are not covered.
 

@@ -1,6 +1,6 @@
 # Invariants
 
-What must hold, where it is enforced, and which tests exercise it. Paths are under `contracts/starfish/`; `core` is `src/TacitBlocksV2.sol`. Line numbers are at source commit `bef6a2274`. Tests are a starting point for review and are not offered as proof.
+What must hold, where it is enforced, and which tests exercise it. Paths are under `contracts/starfish/`; `core` is `src/TacitBlocksV2.sol`. Line numbers are at source commit `023bcac8c`. Tests are a starting point for review and are not offered as proof.
 
 Test files: `T` = `test/TacitBlocksV2.t.sol`, `E` = `test/TacitBlocksV2Exodus.t.sol`, `F` = `test/TacitBlocksV2Fuzz.t.sol`, `K` = `test/TacitBlocksV2K.t.sol`, `O` = `test/TacitBlocksV2OpenDay.t.sol`, `A` = `fv/adversarial/TacitBlocksV2Adversarial.t.sol`, `B` = `block/src/tests.rs`, `S` = `spend/src/tests.rs`.
 

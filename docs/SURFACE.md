@@ -1,6 +1,6 @@
 # Immutable surface
 
-Everything that is fixed once the beta is deployed. Paths are under `contracts/starfish/`. At source commit `bef6a2274`.
+Everything that is fixed once the beta is deployed. Paths are under `contracts/starfish/`. At source commit `023bcac8c`.
 
 Status: **final** = review it as is. **pending** = will change or be filled in before deploy and arrives as a delta.
 

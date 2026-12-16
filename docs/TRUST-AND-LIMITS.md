@@ -1,6 +1,6 @@
 # Trust assumptions and accepted limits
 
-Line numbers are in `contracts/starfish/src/TacitBlocksV2.sol` unless a path is given. At source commit `bef6a2274`.
+Line numbers are in `contracts/starfish/src/TacitBlocksV2.sol` unless a path is given. At source commit `023bcac8c`.
 
 ## Trust assumptions
 
@@ -11,6 +11,8 @@ Line numbers are in `contracts/starfish/src/TacitBlocksV2.sol` unless a path is 
 - **Tokens** behave as TAC, DAI and wstETH do today. Payouts in a token depend on that token continuing to transfer.
 - **Liveness before a freeze** assumes someone proves and lands. **Exit after a freeze** assumes Ethereum, `TacitV2Hasher`, and that owners hold their keys and note openings.
 - **Privacy is not against everyone.** Whoever proves a block sees which nullifiers, outputs and values belong to one spend. Forced spends are public and linked to their poster. Exodus exits reveal the owner's nullifier key.
+- **Wallet note keys are per deployment**, derived from the wallet seed, the chain id and the core address. What an exodus `bind` reveals on one deployment gives nothing for binding on another. (Wallet code, not part of this package.)
+- **The epoch seed can be timed within four blocks.** `TacitSeatsV2` takes it from `prevrandao` in the first of the epoch's blocks 1 to 4 in which anyone calls `turn()` (`src/TacitSeatsV2.sol:245-255`), so if nobody calls in block 1 a seat holder could choose among those blocks. The house leader sends that call for block 1. The effect is bounded to turn priority within `WINDOW` (`:1061-1066`).
 
 ## Accepted limits
 
