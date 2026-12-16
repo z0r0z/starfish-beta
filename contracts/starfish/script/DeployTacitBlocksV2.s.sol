@@ -156,7 +156,7 @@ contract DeployTacitBlocksV2 is Script {
     address public constant SWITCHED_TAC_MAINNET = 0x00000000000032A8b4B1cC7f99b5403Ae705715e;
     /// @notice The final hash leg's program key, set in this file when the final guest is frozen. Mainnet refuses while it is zero, and
     ///         refuses pins whose `ziren.program_vkey` is any other.
-    bytes32 public constant FINAL_ZIREN_PROGRAM_VKEY = bytes32(0);
+    bytes32 public constant FINAL_ZIREN_PROGRAM_VKEY = 0x00f874bec98d06bcadc18db0b98f7f82fc618cab7302705a6b830fe8fc903b28;
     string constant PINS = "programs/pins.json";
     string constant PLACES = "script/create3.json";
 

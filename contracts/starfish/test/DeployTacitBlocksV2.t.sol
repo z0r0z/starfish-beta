@@ -426,8 +426,7 @@ contract DeployTacitBlocksV2Test is Test {
     /// pinned block program (its baked application key is `program_vkey`).
     function test_thePinnedEntryIsTheDeployedEntryAtItsPlace() public {
         string memory json = vm.readFile("programs/pins.json");
-        DeployTacitBlocksV2.Places memory p = d.readPlaces(vm.readFile(TEST_PLACES));
-        if (!vm.exists("test/fixtures/ziren-streaming-entry.hex")) vm.skip(true, "no Ziren entry fixture: the entry is not final");
+        DeployTacitBlocksV2.Places memory p = d.readPlaces(vm.readFile("script/create3.json"));
         bytes memory code = vm.parseBytes(vm.readFile("test/fixtures/ziren-streaming-entry.hex"));
         _skipWhileTheFixtureIsTheUnmergedEntry(code);
         vm.etch(p.zirenEntry.addr, code);
@@ -701,9 +700,13 @@ contract DeployTacitBlocksV2Test is Test {
     /// The hash leg is refused until the final program key is set in the script, and with any other key in the pins.
     function test_theFinalProgramKeyMustBeSetAndPinned() public {
         DeployTacitBlocksV2.Config memory c = _finalZiren();
-        assertEq(d.FINAL_ZIREN_PROGRAM_VKEY(), bytes32(0), "unset until the freeze of the guest");
-        vm.expectRevert(bytes("Ziren: the final program key is not set"));
+        assertEq(d.FINAL_ZIREN_PROGRAM_VKEY(), 0x00f874bec98d06bcadc18db0b98f7f82fc618cab7302705a6b830fe8fc903b28, "the frozen guest's key");
+        assertEq(d.readPins(vm.readFile("programs/pins.json")).zirenVkey, d.FINAL_ZIREN_PROGRAM_VKEY(), "and the pinned one");
+        vm.expectRevert(bytes("Ziren: not the final program key"));
         d.checkZirenFinal(c, _commitPins(COMMIT));
+        StandInScript unset = _withFinalKey(bytes32(0));
+        vm.expectRevert(bytes("Ziren: the final program key is not set"));
+        unset.checkZirenFinal(c, _commitPins(COMMIT));
         StandInScript s = _withFinalKey(FINAL_KEY);
         s.checkZirenFinal(c, _commitPins(COMMIT));
         c.pins.zirenVkey = keccak256("some other program key");
@@ -983,7 +986,7 @@ contract DeployTacitBlocksV2Test is Test {
     function test_theCreationCheckCoversTheZirenContracts() public {
         vm.setEnv("ZIREN_BUILD", "test/creation-fixture");
         DeployTacitBlocksV2.Config memory c;
-        c.places = d.readPlaces(vm.readFile(TEST_PLACES));
+        c.places = d.readPlaces(vm.readFile("script/create3.json"));
         address deployer = c.places.deployer;
         address createx = d.CREATEX();
         string memory native = vm.readFile("test/creation-fixture/native.json");

@@ -42,9 +42,6 @@ contract KernelStubbedScript is DeployTacitBlocksV2 {
         return scratchTac;
     }
 
-    /// Stands in for `checkZirenFinal` (which the unit tests cover) until a final entry is pinned.
-    function checkZirenFinal(Config memory, string memory) public view override {}
-
     function zirenKernels(address) public view override returns (bytes32) {
         return readCodePins(vm.readFile(PINS)).zirenKernels;
     }
@@ -79,9 +76,9 @@ contract DeployTacitBlocksV2ForkTest is Test {
         }
         script = new KernelStubbedScript();
         c.create3 = true;
-        // the Ziren places come from the test places file; the places the
-        // script makes are SCRATCH places made here, from the live CreateX, for this deployer, so no hand patch of a places file is needed
-        c.places = script.readPlaces(vm.readFile("test/fixtures/create3-test.json"));
+        // the Ziren places are the new deployment's (the pinned entry names them; code is put at them below), the eleven the script
+        // makes are SCRATCH places made here, from the live CreateX, for this deployer
+        c.places = script.readPlaces(vm.readFile("script/create3.json"));
         address dep = c.places.deployer;
         c.places.turns = _scratch(dep, "seats");
         c.places.sp1 = _scratch(dep, "sp1");
@@ -171,13 +168,16 @@ contract DeployTacitBlocksV2ForkTest is Test {
     }
 
     /// The NEW deployment's places file (`script/create3.json`, from `script/gen-create3-places.py`) on the live CreateX: every core place is
-    /// the deployer's, is where CreateX's CREATE3 puts its salt and holds no code yet; the Ziren places hold their code; no two places are
+    /// the deployer's, is where CreateX's CREATE3 puts its salt and holds no code yet, the Ziren places included; no two places are
     /// alike. And the mined TAC pair (the chain place was fixed on 14 Dec 2026) gives its address from the chain place.
     function test_fork_theNewPlacesFileIsFreeAndItsSaltsGiveItsAddresses() public {
         DeployTacitBlocksV2 plain = new DeployTacitBlocksV2();
         DeployTacitBlocksV2.Places memory p = plain.readPlaces(vm.readFile(plain.placesFile()));
         plain.checkPlaces(p, true);
-        plain.checkZirenPlaces(p, false);
+        plain.checkZirenPlaces(p, true);
+        plain.requireCallsPlace(p);
+        plain.requireLensPlaces(p);
+        assertEq(p.calls.addr.code.length + p.lens.addr.code.length + p.gate.addr.code.length, 0, "router, lens, gate: free");
         assertEq(p.chain.addr, 0x000000000000001a8f86d612db457d7c0252a282, "the core place fixed on 14 Dec 2026");
         plain.requireTacMined();
         address tac = address(

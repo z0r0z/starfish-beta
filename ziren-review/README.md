@@ -24,7 +24,7 @@ For the one guest pinned below: an accepting run of the on-chain verifier for ou
 | `fork/ziren-9dad0989.tar.gz` | Proving system at `9dad0989406fb25943e8ffd2945a7abc8e5b321f`, unpacks to `ziren/`. Every file is byte-identical to the commit. Omitted: `audits/`, `docs/`, `.github/`, `crates/fv/lean4/`, one design note, three test files. Two of those are `#[cfg(test)]` modules, so `cargo test --lib` in `zkm-pcs` and `zkm-core-machine` needs their `mod` lines removed (`crates/pcs/src/lib.rs:17`, `crates/core/machine/src/utils/forgery_harness.rs:1937`). |
 | `fork/prod-759024ee.patch` | Production prover, `759024ee487889529df187ae0a9c2ef835ac8608`, as a patch on the above. Prover-side speedup, same keys. |
 | `exporter/exporter.tar.gz` | `generator/` (commit `796331a`, subset), `patch-generator.py` (apply first), `ziren-entry.sh` (the full pipeline as run; it also calls deploy scripts that are not part of this folder), `derive/` (shrink key derivation, `vk_root.py`). |
-| `verifier/verifier.tar.gz` | `build/`: generated Yul, Solidity, creation bytecode, `native.json` (kernel bytecode and hashes). **PROVISIONAL.** `fixture/`: a real proof, its machine description, the guest ELF, `reject-cases.json`. |
+| `verifier/verifier.tar.gz` | `build/`: generated Yul, Solidity, creation bytecode, `native.json` (kernel bytecode and hashes). Build at pre-final addresses; the final runtime and creation code are in `contracts/starfish/test/fixtures/ziren-streaming-entry.hex` and `contracts/starfish/test/creation-fixture/`. `fixture/`: a real proof, its machine description, the guest ELF, `reject-cases.json`. |
 
 ## Pinned values
 
@@ -99,8 +99,8 @@ Native verdict on a packet: `$EXP verify-packet verifier/fixture <packet> --deri
 | Item | State |
 |---|---|
 | Fork, `vk_map.bin`, `vk_root`, guest ELF, program key, shrink key root | Final for review. Guest built twice from clean, identical; shrink key root derived from source once and matched. |
-| Creation bytecode, kernels | Provisional until rebuilt at final addresses. Two clean builds were byte-identical. |
-| Runtime code hashes, kernel list hash, deployment addresses | Pending. |
+| Creation bytecode, kernels | Final build at final addresses is in `contracts/starfish/test/creation-fixture/`; two clean builds byte-identical. The tarball here is the pre-final-address build. |
+| Runtime code hashes, kernel list hash, deployment addresses | Final: `contracts/starfish/programs/pins.json`, `contracts/starfish/script/create3.json`. |
 | Run so far | One real proof end to end, accepted natively and on a local Osaka anvil with the transaction gas cap. All cases in `reject-cases.json` refused on that anvil. 746-case differential against the native verifier, no unexpected disagreement. |
 | Not run | Any second block through the EVM verifier. Native verifier on the public-values cases. Mainnet or mainnet-fork landing through the block contract. Full fork test suite on this package. Command C and D exactly as written above (they are condensed from the scripts that were run). |
 
