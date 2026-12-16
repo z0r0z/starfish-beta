@@ -11,13 +11,14 @@
 - [ ] Periphery: `TacitV2Boxes`, `TacitV2Zap`, `TacitV2Calls`, `TacitV2Lens`
 - [ ] `TacitBlocksV2`
 - [ ] Deploy script logic and launch values: `script/DeployTacitBlocksV2.s.sol`
+- [ ] Ziren proving-system fork, key catalog, exporter and key derivation: `ziren-review/`
 - [ ] The invariants in [INVARIANTS.md](INVARIANTS.md) and the limits in [TRUST-AND-LIMITS.md](TRUST-AND-LIMITS.md)
 
 ## Arrives as a delta: second look
 
 - [ ] Ziren guest ELF hash and program key
 - [ ] SP1 guest ELF hash and program key, rebuilt from the final tree (same as pinned now, or the new values)
-- [ ] Generated Ziren entry verifier: code, code hash, kernel list hash
+- [ ] Generated Ziren entry verifier rebuilt at final addresses: creation code against `ziren-review/verifier/`, runtime code hash, kernel list hash
 - [ ] `FINAL_ZIREN_PROGRAM_VKEY` in the deploy script (zero now; mainnet deployment refuses while it is)
 - [ ] `programs/pins.json`: all code pins, the Ziren values, the guest runtime commit
 - [ ] `script/create3.json`: Ziren places, and the unassigned places

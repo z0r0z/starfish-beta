@@ -19,7 +19,7 @@ The contracts have no proxy and no upgrade path. What is deployed is what runs, 
 
 ## What a greenlight means
 
-A greenlight says: for the items marked **final** in [SURFACE.md](docs/SURFACE.md), at the commit and hashes named there, you found nothing that should stop deployment beyond the listed limits (or you list what you accept and on what conditions). It does not cover items marked **pending**; those arrive as a delta for a second, narrower look, and the deploy-day conditions are in [CHECKLIST.md](docs/CHECKLIST.md). It does not cover anything outside this package.
+A greenlight says: for the items marked **final** in [SURFACE.md](docs/SURFACE.md), at the commit and hashes named there, you found nothing that should stop deployment beyond the listed limits (or you list what you accept and on what conditions). It does not cover items marked **pending**; those arrive as a delta for a second, narrower look, and the deploy-day conditions are in [CHECKLIST.md](docs/CHECKLIST.md). It does not cover anything outside this package. Ziren's proving-system fork, key catalog, exporter and generated verifier are in [ziren-review/](ziren-review/README.md).
 
 ## Reading order
 
@@ -29,6 +29,7 @@ A greenlight says: for the items marked **final** in [SURFACE.md](docs/SURFACE.m
 4. The code, in priority order: `src/TacitBlocksV2.sol`, `block/src/lib.rs`, `spend/src/lib.rs`, the verifier legs, `src/TacitV2Hasher.sol`, `src/TacitSeatsV2.sol`, periphery, `script/DeployTacitBlocksV2.s.sol` (all under `contracts/starfish/`).
 5. [docs/REPRODUCE.md](docs/REPRODUCE.md): build and test.
 6. [docs/CHECKLIST.md](docs/CHECKLIST.md): final, pending, deploy day.
+7. [ziren-review/README.md](ziren-review/README.md): the Ziren verifier leg, from the proving system to the generated on-chain verifier.
 
 ## How it works, in one page
 

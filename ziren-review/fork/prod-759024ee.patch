@@ -1,0 +1,248 @@
+diff --git a/crates/pcs/src/opts.rs b/crates/pcs/src/opts.rs
+index 8f25370b..39dfdb74 100644
+--- a/crates/pcs/src/opts.rs
++++ b/crates/pcs/src/opts.rs
+@@ -291,7 +291,14 @@ impl ZKMCoreOpts {
+         let mut opts = Self::max();
+         opts.reconstruct_commitments = false;
+         opts.shard_size = RECURSION_MAX_SHARD_SIZE;
+-        opts.shard_batch_size = 2;
++        // How many recursion proofs are proven at a time. 2 unless RECURSION_SHARD_BATCH_SIZE says otherwise: on a many-core
++        // CPU prover two at a time leave most cores idle through the whole compress phase (the same variable `cpu()` and
++        // `gpu()` already read). It changes no proof, only how many are in flight.
++        opts.shard_batch_size = env::var("RECURSION_SHARD_BATCH_SIZE")
++            .ok()
++            .and_then(|s| s.parse::<usize>().ok())
++            .filter(|&n| n > 0)
++            .unwrap_or(2);
+         opts
+     }
+ 
+diff --git a/crates/pcs/src/shrink/compact.rs b/crates/pcs/src/shrink/compact.rs
+index 19250640..64da9dd0 100644
+--- a/crates/pcs/src/shrink/compact.rs
++++ b/crates/pcs/src/shrink/compact.rs
+@@ -83,6 +83,18 @@ impl<S: HashSuite> Default for CompactChallenger<S> {
+     }
+ }
+ 
++/// The two debug switches, read from the environment once: the transcript's hot path (every candidate of a proof-of-work
++/// search) asked for them on each absorb, fold and word, and `getenv` under its lock was most of the search's time.
++fn tlog_on() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var_os("ZK_TLOG").is_some())
++}
++
++fn trace_on() -> bool {
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var_os("ZIREN_TRACE_SHRINK_TRANSCRIPT").is_some())
++}
++
+ impl<S: HashSuite> CompactChallenger<S> {
+     #[must_use]
+     pub fn new() -> Self {
+@@ -95,7 +107,7 @@ impl<S: HashSuite> CompactChallenger<S> {
+     }
+ 
+     fn absorb(&mut self, bytes: &[u8]) {
+-        if std::env::var_os("ZK_TLOG").is_some() {
++        if tlog_on() {
+             eprintln!("TLOG O {}", bytes.iter().map(|b| alloc::format!("{b:02x}")).collect::<alloc::string::String>());
+         }
+         self.words_left = 0;
+@@ -111,7 +123,7 @@ impl<S: HashSuite> CompactChallenger<S> {
+         let digest: Digest = S::hash(
+             &self.state.iter().copied().chain(self.buffer.iter().copied()).collect::<Vec<_>>(),
+         );
+-        if std::env::var_os("ZIREN_TRACE_SHRINK_TRANSCRIPT").is_some() {
++        if trace_on() {
+             tracing::info!(
+                 "KECCAKHOST fold buffered={} state={}",
+                 self.buffer.len(),
+@@ -140,7 +152,7 @@ impl<S: HashSuite> CompactChallenger<S> {
+             self.state[at + 2],
+             self.state[at + 3],
+         ]);
+-        if std::env::var_os("ZK_TLOG").is_some() {
++        if tlog_on() {
+             eprintln!("TLOG W {w:08x}");
+         }
+         w
+@@ -221,6 +233,97 @@ impl<S: HashSuite> CanSampleBits<usize> for CompactChallenger<S> {
+     }
+ }
+ 
++/// The proof-of-work search of the Keccak-256 transcript on a host with AVX-512, registered as its grind accelerator
++/// (`whir::grind`): the SMALLEST witness `check_witness` accepts, as the host search returns, so the proof is the same bytes.
++///
++/// When a candidate's four bytes leave the buffer short of a fold, `check_witness` is one hash, of state ‖ buffer ‖ candidate
++/// (LE32), shorter than Keccak's rate: one block, padded 0x01 … 0x80, whose first word is masked. The block is laid out once and
++/// `VECTOR_LEN` candidates go through each packed Keccak-f (Plonky3's), instead of a clone of the transcript, two heap copies and
++/// a byte-wise scalar hash for each. Any other shape, or a debug switch that logs every absorb, takes the host search.
++#[cfg(all(target_arch = "x86_64", target_feature = "avx512f", not(target_os = "zkvm")))]
++pub(crate) fn keccak_grind_accel(challenger: &mut CompactChallenger<super::suites::Keccak256Suite>, bits: usize) -> Val {
++    if let Some(witness) = keccak_smallest_witness(challenger, bits) {
++        let ok = challenger.check_witness(bits, witness);
++        assert!(ok, "the wide Keccak search returned a witness the transcript refuses");
++        return witness;
++    }
++    crate::whir::grind::windowed_host_grind(challenger, bits)
++}
++
++#[cfg(all(target_arch = "x86_64", target_feature = "avx512f", not(target_os = "zkvm")))]
++fn keccak_smallest_witness(challenger: &CompactChallenger<super::suites::Keccak256Suite>, bits: usize) -> Option<Val> {
++    use p3_keccak::{KeccakF, VECTOR_LEN};
++    use p3_maybe_rayon::prelude::*;
++    use p3_symmetric::Permutation;
++    const RATE: usize = 136;
++    const CHUNK: u64 = 1 << 12;
++    let at = DIGEST_BYTES + challenger.buffer.len();
++    if bits == 0
++        || bits > 32
++        || challenger.buffer.len() + 4 >= <super::suites::Keccak256Suite as HashSuite>::ABSORB_CAP_BYTES
++        || at + 4 >= RATE
++        || tlog_on()
++        || trace_on()
++    {
++        return None;
++    }
++    let mut block = [0u8; RATE];
++    block[..DIGEST_BYTES].copy_from_slice(&challenger.state);
++    block[DIGEST_BYTES..at].copy_from_slice(&challenger.buffer);
++    block[at + 4] ^= 0x01;
++    block[RATE - 1] ^= 0x80;
++    let mut base = [0u64; 25];
++    for (i, lane) in base.iter_mut().take(RATE / 8).enumerate() {
++        *lane = u64::from_le_bytes(block[8 * i..8 * i + 8].try_into().unwrap());
++    }
++    let (lane, shift) = (at / 8, 8 * (at % 8));
++    let mask = ((1u64 << bits) - 1) as u32;
++    let order = Val::ORDER_U64;
++    // growing windows, each scanned in order by `find_first` over its chunks, as the host search does: the smallest witness
++    let (mut lo, mut span) = (0u64, 1u64 << bits);
++    loop {
++        let hi = order.min(lo.saturating_add(span));
++        let found = (lo / CHUNK..hi.div_ceil(CHUNK))
++            .into_par_iter()
++            .map(|k| {
++                let end = hi.min((k + 1) * CHUNK);
++                let mut c = lo.max(k * CHUNK);
++                while c < end {
++                    let mut st = [[0u64; VECTOR_LEN]; 25];
++                    for (i, l) in base.iter().enumerate() {
++                        st[i] = [*l; VECTOR_LEN];
++                    }
++                    for j in 0..VECTOR_LEN {
++                        let w = u64::from((c + j as u64) as u32);
++                        st[lane][j] |= w << shift;
++                        if shift > 32 {
++                            st[lane + 1][j] |= w >> (64 - shift);
++                        }
++                    }
++                    KeccakF.permute_mut(&mut st);
++                    for j in 0..VECTOR_LEN {
++                        let candidate = c + j as u64;
++                        if candidate < end && (st[0][j] as u32) & mask == 0 {
++                            return Some(candidate);
++                        }
++                    }
++                    c += VECTOR_LEN as u64;
++                }
++                None
++            })
++            .find_first(|r| r.is_some())
++            .flatten();
++        if let Some(w) = found {
++            return Some(Val::from_u64(w));
++        }
++        if hi >= order {
++            return None;
++        }
++        lo = hi;
++        span = span.saturating_mul(2);
++    }
++}
++
+ impl<S: HashSuite> GrindingChallenger for CompactChallenger<S> {
+     type Witness = Val;
+ 
+diff --git a/crates/pcs/src/shrink/mod.rs b/crates/pcs/src/shrink/mod.rs
+index f8903015..db3f6452 100644
+--- a/crates/pcs/src/shrink/mod.rs
++++ b/crates/pcs/src/shrink/mod.rs
+@@ -37,3 +37,12 @@ impl<S: HashSuite> ShrinkVerifierData<S> {
+ 
+ #[cfg(test)]
+ mod tests;
++
++/// Registers the Keccak transcript's wide proof-of-work search (`compact::keccak_grind_accel`) as its grind accelerator, once.
++#[cfg(all(target_arch = "x86_64", target_feature = "avx512f", not(target_os = "zkvm")))]
++pub(crate) fn register_host_keccak_grind() {
++    static ONCE: std::sync::Once = std::sync::Once::new();
++    ONCE.call_once(|| {
++        crate::whir::grind::register_grind_accelerator::<compact::CompactChallenger<suites::Keccak256Suite>>(compact::keccak_grind_accel);
++    });
++}
+diff --git a/crates/pcs/src/whir/grind.rs b/crates/pcs/src/whir/grind.rs
+index bfcf64e9..32440f57 100644
+--- a/crates/pcs/src/whir/grind.rs
++++ b/crates/pcs/src/whir/grind.rs
+@@ -88,6 +88,12 @@ fn grind_accelerator_for<C>() -> Option<fn(&mut C, usize) -> C::Witness>
+ where
+     C: GrindingChallenger + 'static,
+ {
++    // the host's own wide search for the Keccak transcript (shrink::compact), registered on first use
++    #[cfg(all(feature = "compact-shrink", target_arch = "x86_64", target_feature = "avx512f", not(target_os = "zkvm")))]
++    crate::shrink::register_host_keccak_grind();
++    // the zk Poseidon2 ring's transcript, routed to its sponge's own packed search (zk_p2)
++    #[cfg(all(feature = "zk", not(target_os = "zkvm")))]
++    crate::zk_p2::register_host_grind();
+     GRIND_ACCELERATORS
+         .read()
+         .expect("grind accelerator registry poisoned")
+@@ -136,7 +142,7 @@ where
+ /// Indices map to witnesses by `from_u64`, which is the identity below the
+ /// field order; every challenger here grinds a 32-bit field, so the scan is
+ /// bounded there.
+-fn windowed_host_grind<C>(challenger: &mut C, bits: usize) -> C::Witness
++pub(crate) fn windowed_host_grind<C>(challenger: &mut C, bits: usize) -> C::Witness
+ where
+     C: GrindingChallenger + Clone + Sync,
+ {
+diff --git a/crates/pcs/src/zk_p2.rs b/crates/pcs/src/zk_p2.rs
+index 707529a4..8aef7cb8 100644
+--- a/crates/pcs/src/zk_p2.rs
++++ b/crates/pcs/src/zk_p2.rs
+@@ -63,7 +63,8 @@ impl Default for ZkPoseidon2Challenger {
+ }
+ 
+ fn tlog() -> bool {
+-    std::env::var_os("ZK_TLOG").is_some()
++    static ON: std::sync::OnceLock<bool> = std::sync::OnceLock::new();
++    *ON.get_or_init(|| std::env::var_os("ZK_TLOG").is_some())
+ }
+ 
+ // Every observation and sample goes through one base element at a time, in
+@@ -164,6 +165,22 @@ impl GrindingChallenger for ZkPoseidon2Challenger {
+ 
+ impl FieldChallenger<Val> for ZkPoseidon2Challenger {}
+ 
++/// The proof-of-work search of this transcript, registered as its grind accelerator (`whir::grind`): the wrapped sponge's own
++/// `grind`, a packed scan that returns the smallest witness, with the transcript then advanced by `check_witness`. Without it
++/// the WHIR grinds of this ring take the host search, which clones the sponge and runs one scalar permutation a candidate
++/// (`whir::grind::accelerated_grind` routes only the plain inner ring's challenger to its own `grind`).
++#[cfg(not(target_os = "zkvm"))]
++fn grind_accel(challenger: &mut ZkPoseidon2Challenger, bits: usize) -> Val {
++    challenger.grind(bits)
++}
++
++/// Registers [`grind_accel`], once.
++#[cfg(not(target_os = "zkvm"))]
++pub(crate) fn register_host_grind() {
++    static ONCE: std::sync::Once = std::sync::Once::new();
++    ONCE.call_once(|| crate::whir::grind::register_grind_accelerator::<ZkPoseidon2Challenger>(grind_accel));
++}
++
+ /// Defines a zk Poseidon2 ring `$ring` over the transcript `$challenger`
+ /// (`$start` builds a fresh one): the production ring, and for the tests the
+ /// rings whose challenges a test fixes, records or replays.
