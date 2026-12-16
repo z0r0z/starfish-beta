@@ -1,6 +1,6 @@
 # Trust assumptions and accepted limits
 
-Line numbers are in `contracts/starfish/src/TacitBlocksV2.sol` unless a path is given. At source commit `aa8b49cd5`.
+Line numbers are in `contracts/starfish/src/TacitBlocksV2.sol` unless a path is given. At source commit `bef6a2274`.
 
 ## Trust assumptions
 

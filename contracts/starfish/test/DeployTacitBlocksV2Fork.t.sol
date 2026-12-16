@@ -58,6 +58,32 @@ contract PlaceholderTacScript is DeployTacitBlocksV2 {
     }
 }
 
+/// The committed places on the live chain, in a suite of its own: the suite below puts stand-in code at the Ziren places.
+contract DeployTacitBlocksV2PlacesForkTest is Test {
+    function setUp() public {
+        if (block.chainid != 1) vm.skip(true);
+    }
+
+    /// The NEW deployment's places file (`script/create3.json`, from `script/gen-create3-places.py`) on the live CreateX: every core place is
+    /// the deployer's, is where CreateX's CREATE3 puts its salt and holds no code yet, the Ziren places included; no two places are
+    /// alike. And the mined TAC pair (the chain place was fixed on 14 Dec 2026) gives its address from the chain place.
+    function test_fork_theNewPlacesFileIsFreeAndItsSaltsGiveItsAddresses() public {
+        DeployTacitBlocksV2 plain = new DeployTacitBlocksV2();
+        DeployTacitBlocksV2.Places memory p = plain.readPlaces(vm.readFile(plain.placesFile()));
+        plain.checkPlaces(p, true);
+        plain.checkZirenPlaces(p, true);
+        plain.requireCallsPlace(p);
+        plain.requireLensPlaces(p);
+        assertEq(p.calls.addr.code.length + p.lens.addr.code.length + p.gate.addr.code.length, 0, "router, lens, gate: free");
+        assertEq(p.chain.addr, 0x000000000000001a8f86d612db457d7c0252a282, "the core place fixed on 14 Dec 2026");
+        plain.requireTacMined();
+        address tac = address(
+            uint160(uint256(keccak256(abi.encodePacked(bytes1(0xff), p.chain.addr, plain.tacSaltMainnet(), keccak256(type(SwitchedTac).creationCode)))))
+        );
+        assertEq(tac, plain.switchedTacMainnet(), "the TAC pair is the chain place's");
+    }
+}
+
 /// The deploy script run whole on a mainnet fork (`--fork-url`, skipped without one): against Ethereum's own ops multisig, TAC,
 /// DAI, wstETH, Permit2 and the live Tacit chain, with the real generated streaming Ziren entry (its runtime code from
 /// `test/fixtures/ziren-streaming-entry.hex`) as the hash leg's verifier. Everything is wired as the script says, a deposit goes
@@ -165,25 +191,6 @@ contract DeployTacitBlocksV2ForkTest is Test {
         p.salt = bytes32(bytes.concat(bytes20(deployer), bytes1(0), bytes11(keccak256(bytes(string.concat("scratch place ", label))))));
         p.addr = ICreateXView(script.CREATEX()).computeCreate3Address(keccak256(abi.encode(bytes32(uint256(uint160(deployer))), p.salt)));
         require(p.addr.code.length == 0, "scratch place: taken");
-    }
-
-    /// The NEW deployment's places file (`script/create3.json`, from `script/gen-create3-places.py`) on the live CreateX: every core place is
-    /// the deployer's, is where CreateX's CREATE3 puts its salt and holds no code yet, the Ziren places included; no two places are
-    /// alike. And the mined TAC pair (the chain place was fixed on 14 Dec 2026) gives its address from the chain place.
-    function test_fork_theNewPlacesFileIsFreeAndItsSaltsGiveItsAddresses() public {
-        DeployTacitBlocksV2 plain = new DeployTacitBlocksV2();
-        DeployTacitBlocksV2.Places memory p = plain.readPlaces(vm.readFile(plain.placesFile()));
-        plain.checkPlaces(p, true);
-        plain.checkZirenPlaces(p, true);
-        plain.requireCallsPlace(p);
-        plain.requireLensPlaces(p);
-        assertEq(p.calls.addr.code.length + p.lens.addr.code.length + p.gate.addr.code.length, 0, "router, lens, gate: free");
-        assertEq(p.chain.addr, 0x000000000000001a8f86d612db457d7c0252a282, "the core place fixed on 14 Dec 2026");
-        plain.requireTacMined();
-        address tac = address(
-            uint160(uint256(keccak256(abi.encodePacked(bytes1(0xff), p.chain.addr, plain.tacSaltMainnet(), keccak256(type(SwitchedTac).creationCode)))))
-        );
-        assertEq(tac, plain.switchedTacMainnet(), "the TAC pair is the chain place's");
     }
 
     function test_fork_mainnetTurnsDefaultToSeatsWithTheHouse() public {

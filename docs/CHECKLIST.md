@@ -20,11 +20,11 @@
 - [ ] Generated Ziren entry verifier at its final address: code hash, 36-kernel list
 - [ ] `FINAL_ZIREN_PROGRAM_VKEY`, `programs/pins.json`, `script/create3.json`
 
-## Arrives as a delta
+## Supplied for review
 
-- [ ] Mainnet-fork rehearsal: deploy, one real block with both proofs, deposit, exit, forced exit, emergency exit
-- [ ] Deploy simulation on a mainnet fork, with the script's own `check`
-- [ ] Slither triage and a one-command bytecode check
+- [ ] Mainnet-fork rehearsal and deploy simulation, including what they did not exercise: [REHEARSAL.md](REHEARSAL.md). A forced spend taken and paid by a block is among the things not exercised
+- [ ] Slither triage: [SLITHER.md](SLITHER.md)
+- [ ] One-command bytecode check: `contracts/starfish/script/verify-pins.sh`
 
 ## Must be true on deploy day
 

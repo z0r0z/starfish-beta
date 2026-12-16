@@ -542,7 +542,7 @@ contract TacitBlocksV2FuzzTest is V2Fixture {
         bytes32 asset = bytes32(bound(assetN, 1, 4));
         assumeNotPrecompile(to);
         assumeNotForgeAddress(to);
-        vm.assume(to != address(0) && to.code.length == 0 && to != address(chain));
+        vm.assume(to != address(0) && to.code.length == 0 && to != address(chain) && to != chain.SWITCHED_TAC());
         _setPool(asset, 1e12, 1e12, T0);
         out = bound(out, 1, 1e12);
         second = bound(second, 0, 1e12 - out);
@@ -577,7 +577,7 @@ contract TacitBlocksV2FuzzTest is V2Fixture {
         bytes32 asset = bytes32(bound(assetN, 1, 4));
         assumeNotPrecompile(to);
         assumeNotForgeAddress(to);
-        vm.assume(to != address(0) && to.code.length == 0 && to != address(chain) && to != address(tac) && to != address(dai) && to != address(wst));
+        vm.assume(to != address(0) && to.code.length == 0 && to != address(chain) && to != address(tac) && to != address(dai) && to != address(wst) && to != chain.SWITCHED_TAC());
         _setPool(asset, 1e12, 1e12, T0);
         out = bound(out, 1, 1e12);
         second = bound(second, 0, 1e12 - out);

@@ -2,7 +2,7 @@
 
 Private. Unreleased code.
 
-> Source commit `aa8b49cd5`.
+> Source commit `bef6a2274`.
 
 ## What this is
 
@@ -28,8 +28,10 @@ A greenlight says: for the items marked **final** in [SURFACE.md](docs/SURFACE.m
 3. [docs/TRUST-AND-LIMITS.md](docs/TRUST-AND-LIMITS.md): what is assumed, what is knowingly accepted.
 4. The code, in priority order: `src/TacitBlocksV2.sol`, `block/src/lib.rs`, `spend/src/lib.rs`, the verifier legs, `src/TacitV2Hasher.sol`, `src/TacitSeatsV2.sol`, periphery, `script/DeployTacitBlocksV2.s.sol` (all under `contracts/starfish/`).
 5. [docs/REPRODUCE.md](docs/REPRODUCE.md): build and test.
-6. [docs/CHECKLIST.md](docs/CHECKLIST.md): final, pending, deploy day.
-7. [ziren-review/README.md](ziren-review/README.md): the Ziren verifier leg, from the proving system to the generated on-chain verifier.
+6. [docs/CHECKLIST.md](docs/CHECKLIST.md): what to review, deploy day.
+7. [docs/REHEARSAL.md](docs/REHEARSAL.md): what was run on a mainnet fork, and what was not.
+8. [docs/SLITHER.md](docs/SLITHER.md): static analysis triage.
+9. [ziren-review/README.md](ziren-review/README.md): the Ziren verifier leg, from the proving system to the generated on-chain verifier.
 
 ## How it works, in one page
 

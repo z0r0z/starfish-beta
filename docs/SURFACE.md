@@ -1,8 +1,10 @@
 # Immutable surface
 
-Everything that is fixed once the beta is deployed. Paths are under `contracts/starfish/`. At source commit `aa8b49cd5`.
+Everything that is fixed once the beta is deployed. Paths are under `contracts/starfish/`. At source commit `bef6a2274`.
 
 Status: **final** = review it as is. **pending** = will change or be filled in before deploy and arrives as a delta.
+
+`contracts/starfish/script/verify-pins.sh` compiles this source and compares it with the pins; given a mainnet RPC URL it also compares the deployed contracts.
 
 ## Contracts
 

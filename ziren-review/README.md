@@ -102,7 +102,7 @@ Native verdict on a packet: `$EXP verify-packet verifier/fixture <packet> --deri
 | Creation bytecode, kernels | Final build at final addresses is in `contracts/starfish/test/creation-fixture/`; two clean builds byte-identical. The tarball here is the pre-final-address build. |
 | Runtime code hashes, kernel list hash, deployment addresses | Final: `contracts/starfish/programs/pins.json`, `contracts/starfish/script/create3.json`. |
 | Run so far | One real proof end to end, accepted natively and on a local Osaka anvil with the transaction gas cap. All cases in `reject-cases.json` refused on that anvil. 746-case differential against the native verifier, no unexpected disagreement. |
-| Not run | Any second block through the EVM verifier. Native verifier on the public-values cases. Mainnet or mainnet-fork landing through the block contract. Full fork test suite on this package. Command C and D exactly as written above (they are condensed from the scripts that were run). |
+| Not run | Native verifier on the public-values cases. A landing on mainnet itself (two blocks settled and landed on a mainnet fork: `docs/REHEARSAL.md`). Full test suite of the proving-system fork on this package. Command C and D exactly as written above (they are condensed from the scripts that were run). |
 
 ## Archive hashes
 
