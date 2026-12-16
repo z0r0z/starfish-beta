@@ -41,3 +41,10 @@
 - [ ] Caps, window, force delay, minimum forced length, force fee and house seats are the values in [SURFACE.md](SURFACE.md)
 - [ ] The deploy script's own `check` passes against the deployed contracts
 - [ ] Deployed bytecode is verified on a public explorer
+- [ ] Every Ziren prove leg runs with `RUST_MIN_STACK=67108864` and `RECURSION_SHARD_BATCH_SIZE=6`, on a binary built with `RUSTFLAGS="-C target-cpu=x86-64-v4"`. Without the stack setting the prover can segfault on real blocks, and a block nobody can prove leads to limit 3 in [TRUST-AND-LIMITS.md](TRUST-AND-LIMITS.md)
+- [ ] The leader runs with `BLOCK_KEYS=6`, and its tip-coverage check is re-tuned for 6-key blocks (it counts spends). A full 45-key block takes about 55 minutes to prove. Obligated forced entries are read even above the cap
+
+## Must be true of any guest later run against this deployment
+
+- [ ] The stack-depth check on its ELF passes. This Ziren version has no stack guard band
+- [ ] Every `syscall` site in its ELF is resolved and none is the keccak sponge precompile

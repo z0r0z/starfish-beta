@@ -20,6 +20,8 @@ Known, and accepted for this beta. Disagreement is welcome.
 
 `scheduleDrop` accepts any index while two verifiers are enabled (`:625-632`), and `drop` requires the chain to be stuck only for index 0 (`:656`). For verifier 1 the conditions are the 7-day `DROP_DELAY` (`:166`, `:652`), the 30-day grace window (`:170`, `:653`) and that one verifier stays (`:655`). Afterwards `land` checks the Ziren leg alone (`:1075-1078`).
 
+Operating rule for this core: the SP1 leg is not to be dropped unless SP1 itself is broken. A drop is permanent, no verifier can be added, and the Ziren version pinned here cannot receive later hardening, so a drop would leave this exact Ziren version as the only check for the rest of the core's life. The contract does not enforce this rule.
+
 ### 2. A queue flood posted after a pass-over can freeze the chain at 30 days, without the flood lag
 
 Normally an entry posted behind a flood adds a lag of up to 335 days to its freeze deadline (`:189`, `:977-986`, `:1397`). The third clause of `_exodusDue` (`:1399`) drops the lag while a pass-over run is on, once every entry queued before the run has been reached (`queueDone >= runFrom`), for an entry that fell overdue within `EXODUS_AFTER` of the last pass-over. `runFrom` is the queue length at the run's first pass-over (`:1159-1163`). So a flood posted after a pass-over gets no lag protection: once the older entries are read, its unreached entries are freezable at `FORCE_DELAY + 30 days`. Entries queued before the run keep their lag, whichever entry is named to `freeze`.
