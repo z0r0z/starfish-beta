@@ -7,6 +7,7 @@ Review of this package at `e9c8bf9` (source commit `d10380e8e`), led by Saturn. 
 | File | What it is |
 |---|---|
 | `JadeWard-Tacit-Starfish-Beta-Pre-Deploy-Review.pdf` | The report |
+| `JadeWard-Tacit-Starfish-Review-Summary.pdf` | Summary of the five JadeWard reviews of STARFISH, December 8 to 17. Draft 0.9, to be made final once Tacit has checked its facts |
 | `REPORT.md` | The same, as text |
 | `tests/JadeWardPoC.t.sol` | SB-1 (an exodus binding taken with a key pair seen elsewhere) and N-1 (the fee of an entry passed over) |
 | `tests/JadeWardMissing.t.sol` | Six tests for checks of `land` that no test of the suite held |
