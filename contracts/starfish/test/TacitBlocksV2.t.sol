@@ -445,7 +445,7 @@ contract TacitBlocksV2Test is TacitBlocksV2Base {
         vm.warp(t + 7 days);
         vm.expectRevert(TacitBlocksV2.TooSoon.selector);
         chain.drop();
-        // months later a week's stall does not bring it back
+        // months later a week's stall does not bring it back (an outside review: a drop once armed fired after any stall)
         vm.warp(t + 90 days);
         vm.expectRevert(TacitBlocksV2.TooSoon.selector);
         chain.drop();
@@ -979,7 +979,7 @@ contract TacitBlocksV2Test is TacitBlocksV2Base {
     }
 
     /// Reclaiming early for the cap counts what landing takes in (the shares' cost), not the funded amount: a deposit that pays
-    /// above its cost and whose cost still fits cannot be cut short; one whose cost does not fit can.
+    /// above its cost and whose cost still fits cannot be cut short (an outside review, L-01); one whose cost does not fit can.
     function test_earlyCapReclaimCountsTheCostNotTheAmount() public {
         _seed(); // 2,000 DAI in the chain (2e11 units), rate 1
         _deposit(DAI, 1e11, 2e11, bytes32(uint256(70))); // buys 1e11 shares (cost 1e11), funds 2e11
@@ -1057,7 +1057,7 @@ contract TacitBlocksV2Test is TacitBlocksV2Base {
         vm.prank(gov);
         chain.setCaps([NONE, NONE, 2_500e18, NONE]);
         // a block timed before the change takes deposits in under the caps before it and may land until TIME_WINDOW after it, so
-        // until then no one can pull the deposit out from under it
+        // until then no one can pull the deposit out from under it (an outside review: anyone could make such a block fail)
         vm.prank(bob);
         vm.expectRevert(TacitBlocksV2.TooSoon.selector);
         chain.reclaim(DAI, 1e11, 1e11, bytes32(uint256(7)), alice);
@@ -1154,7 +1154,7 @@ contract TacitBlocksV2Test is TacitBlocksV2Base {
         assertEq(chain.height(), 2);
     }
 
-    // ── further rules ──
+    // ── fixes from an outside review ──
 
     function test_whatTheChainAnswersForStaysWithinU64() public {
         // uncapped: a deposit taking an asset's accounted value past u64 value units is refused (it would overflow the block
@@ -1672,7 +1672,7 @@ contract TacitBlocksV2Test is TacitBlocksV2Base {
         vm.prank(gov);
         vm.expectRevert(TacitBlocksV2.PendingTac.selector);
         chain.switchTac();
-        // TAC cap to zero, so nothing more is pending and the pending one goes back at once
+        // the runbook: TAC cap to zero, so nothing more is pending and the pending one goes back at once
         vm.prank(gov);
         chain.setCaps([NONE, uint256(0), NONE, NONE]);
         vm.prank(alice);

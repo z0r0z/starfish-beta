@@ -96,7 +96,7 @@ contract DeployTacitBlocksV2ForkTest is Test {
     address leader = address(0x1EAD);
 
     function setUp() public {
-        if (block.chainid != 1 || !vm.exists("test/fixtures/ziren-streaming-entry.hex")) {
+        if (block.chainid != 1) {
             vm.skip(true);
             return;
         }
@@ -154,7 +154,7 @@ contract DeployTacitBlocksV2ForkTest is Test {
         vm.etch(table, tableCode);
         vm.mockCall(entry, abi.encodeWithSignature("kernelTable()"), abi.encode(table));
         c.code = script.readCodePins(pinsJson);
-        // the compile is the pinned code
+        // the compile is the pinned code (the L-01 pin update)
         DeployTacitBlocksV2.CodePins memory have = script.compiledCode();
         require(have.chain == c.code.chain && have.boxes == c.code.boxes && have.box == c.code.box && have.zap == c.code.zap, "fixture: code pins moved");
         require(have.zirenLeg == c.code.zirenLeg && have.sp1Leg == c.code.sp1Leg && have.sp1 == c.code.sp1 && have.seats == c.code.seats, "fixture: code pins moved");
@@ -275,6 +275,10 @@ contract DeployTacitBlocksV2ForkTest is Test {
 
     function test_fork_eachMainnetCheckRefusesWhatItIsFor() public {
         DeployTacitBlocksV2.Config memory bad = c;
+        // the alpha's own places (the committed fixture) are refused: its chain place is the live chain's, and it holds code
+        bad.places = script.readPlaces(vm.readFile("test/fixtures/create3-alpha.json"));
+        vm.expectRevert(bytes("places: the chain's place is the live alpha's, give CREATE3_PLACES the new deployment's file"));
+        script.deploy(bad);
 
         // while the mined TAC pair is a placeholder (zero), mainnet refuses by name
         PlaceholderTacScript plain = new PlaceholderTacScript();

@@ -4,9 +4,10 @@ pragma solidity 0.8.39;
 import {TacitBlocksV2, SwitchedTac} from "../src/TacitBlocksV2.sol";
 import {TacitBlocksV2Base} from "./TacitBlocksV2.t.sol";
 
-/// The TAC switch and the deposit/cap rule: the TAC cap does not bound what `switchTac` mints (credits count against no cap), so an
-/// operator closes deposits first and pays every TAC credit in old TAC before it switches.
-contract TacitBlocksV2TacSwitchTest is TacitBlocksV2Base {
+/// The runbook's TAC switch (docs/V2-DEPLOY-RUNBOOK.md, "TAC switch") and the deposit/cap rule it names, run on the contract as the
+/// outside fix review's FR-1 and FR-9 ask: the TAC cap does not bound what `switchTac` mints (credits count against no cap), so the
+/// runbook closes deposits first and pays every TAC credit in old TAC before it switches.
+contract TacitBlocksV2ReviewFixesTest is TacitBlocksV2Base {
     /// An exit credit (5 TAC to bob) and a refund credit (a deposit funding 4 TAC for 1 TAC's shares at rate 1: 3 TAC back to alice).
     function _credits() internal {
         _seed(); // 1,000 TAC of notes, pool 1e11 units, shares 1e11
@@ -27,14 +28,14 @@ contract TacitBlocksV2TacSwitchTest is TacitBlocksV2Base {
         assertEq(chain.inChain(TAC), 1e11 + 1e8 - 5e8);
     }
 
-    /// Without the credits paid first, the switch mints new TAC for them (the cap does not enter into it); with those steps the
+    /// Without the credits paid first, the switch mints new TAC for them (the cap does not enter into it); with the runbook's steps the
     /// credits are paid in OLD TAC, whoever sends `withdraw`, and the switch mints the notes alone.
-    function test_tacCreditsArePaidInOldTacBeforeTheSwitch() public {
+    function test_theRunbookPaysTacCreditsInOldTacBeforeTheSwitch() public {
         _credits();
         uint256 notes = chain.inChain(TAC) * UNIT;
         uint256 snap = vm.snapshotState();
 
-        // without them: the switch mints for the credits too, and withdraw then pays the NEW TAC
+        // what the old run book left open: the switch mints for the credits too, and withdraw then pays the NEW TAC
         vm.prank(gov);
         chain.switchTac();
         assertEq(SwitchedTac(chain.tacToken()).totalSupply(), notes + 8e8 * UNIT, "credits are switched into new TAC");
@@ -103,8 +104,8 @@ contract TacitBlocksV2TacSwitchTest is TacitBlocksV2Base {
         chain.land(newWords, proofs, l);
     }
 
-    /// `deposit` tests the amount the depositor funds against the cap, where a landing counts only the shares' cost, so near a cap a
-    /// deposit whose cost fits is refused.
+    /// FR-9: `deposit` tests the amount the depositor funds against the cap, where a landing counts only the shares' cost, so near a cap a
+    /// deposit whose cost fits is refused. The run book says so to users.
     function test_aDepositIsTestedByItsFundedAmountNotItsCost() public {
         _seed(); // 2,000 DAI of notes (2e11 units), rate 1
         vm.prank(gov);

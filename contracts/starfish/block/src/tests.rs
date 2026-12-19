@@ -276,7 +276,7 @@ fn genesis_is_the_contracts() {
     assert_eq!(s.to_bytes(), b);
     assert_eq!(State::from_bytes(&b), Some(s.clone()));
     assert_eq!(s.digest(), sha256(&[b"tacit-v2-state", &b]));
-    assert_eq!(hex(&nf_genesis_root()), "0xf17b0f821760732c27b2f8e967a3e18c976a57e176de5164378fdaf3e1796f0c", "the genesis nullifier root");
+    assert_eq!(hex(&nf_genesis_root()), "0xf17b0f821760732c27b2f8e967a3e18c976a57e176de5164378fdaf3e1796f0c", "the live chain's");
 }
 
 #[test]

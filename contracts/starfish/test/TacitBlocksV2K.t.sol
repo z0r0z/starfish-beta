@@ -89,7 +89,7 @@ contract TacitBlocksV2KTest is TacitBlocksV2Base {
         vm.prank(gov);
         vm.expectRevert(TacitBlocksV2.Switched.selector);
         chain.switchTac();
-        assertEq(chain.switchTac.selector, bytes4(0x3be5e48c), "switchTac's selector");
+        assertEq(chain.switchTac.selector, bytes4(0x3be5e48c), "the lever keeps the live selector");
     }
 
     /// The token a switch makes is the one fixed at deployment: the stored creation code is trusted only as far as the address it makes
@@ -133,7 +133,8 @@ contract TacitBlocksV2KTest is TacitBlocksV2Base {
         assertEq(chain.tacToken(), address(tac));
     }
 
-    /// FORCE_DELAY lies between MIN_FORCE_DELAY and MAX_FORCE_DELAY, both ends taken. (The contract takes a short delay for test chains; the deploy script takes only the launch value on mainnet, one hour, so that
+    /// FORCE_DELAY lies between MIN_FORCE_DELAY and MAX_FORCE_DELAY, both ends taken. (The contract takes a short delay so that an older
+    /// deployment's history can be replayed through it; the deploy script takes only the launch value on mainnet, one hour, so that
     /// FORCE_DELAY + OVERDUE_SLACK is at least TIME_WINDOW.)
     function test_theConstructorTakesAForceDelayWithinItsBounds() public {
         address[] memory set = new address[](2);
@@ -265,7 +266,6 @@ contract TacitBlocksV2KTest is TacitBlocksV2Base {
     /// The real generated streaming entry (its runtime code, immutables blank): what `verify` answers for a packet the gate sends, an empty one,
     /// about a digest nothing was streamed for: no `true`. (A revert there would be caught by the gate, the test above.)
     function test_theRealEntryDoesNotSayDoneForAnUnstreamedDigest() public {
-        if (!vm.exists("test/fixtures/ziren-streaming-entry.hex")) vm.skip(true, "no Ziren entry fixture: the entry is not final");
         bytes memory code = vm.parseBytes(vm.readFile("test/fixtures/ziren-streaming-entry.hex"));
         address entry = address(0x5157);
         vm.etch(entry, code);
@@ -641,7 +641,8 @@ contract TacitBlocksV2KTest is TacitBlocksV2Base {
 
     // ── payouts as the block lands ──
 
-    /// A successor that cannot take its totals as the block lands is credited them, and `withdraw` passes them on.
+    /// A successor that cannot take its totals as the block lands is credited them, and `withdraw` passes them on, as the alpha
+    /// always did; one that can is paid at once.
     function test_aSuccessorThatRefusesIsCreditedItsTotals() public {
         _seed();
         address next = address(0x2e47);

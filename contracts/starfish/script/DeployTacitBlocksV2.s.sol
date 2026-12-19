@@ -32,7 +32,7 @@ interface ICreateX {
 
 /// @notice Deploys TacitBlocks v2: SP1's verifier over the Tacit Praxis ceremony's key, the two legs of the verifier set (the
 ///         hash-based Ziren leg first, then SP1), the exodus hashes (`TacitV2Hasher`), the chain with its four assets and caps, its
-///         deposit boxes (which collect the live Tacit chain's exit credits for TAC), the
+///         deposit boxes (which v1 payouts pay, and which collect the live Tacit chain's exit credits for TAC), the
 ///         one-transaction deposit zap, the exit-and-call router (`TacitV2Calls`), the lens that answers `check` for the chain
 ///         (`TacitV2Lens`) and the hash leg's streaming gate over that lens and the entry (`ZirenStreamGate`).
 ///
@@ -154,6 +154,14 @@ contract DeployTacitBlocksV2 is Script {
     ///         either value is zero, mainnet `config`, `deploy` and `check` refuse with a message naming them (`requireTacMined`).
     bytes32 public constant TAC_SALT_MAINNET = 0xfa605ce73b390917ed735f9229b8ca4ad8310e20e695669e000005126501dea5;
     address public constant SWITCHED_TAC_MAINNET = 0x00000000000032A8b4B1cC7f99b5403Ae705715e;
+    /// @notice An address that is never this deployment's chain place.
+    address public constant ALPHA_CHAIN_MAINNET = 0x0000000000000C9e1D42cBD694a1DD3715e22D83;
+    /// @notice Deployed mainnet contracts and pins of the hash leg that this deployment does not take: a shrink entry, the
+    ///         `ZirenBlockVerifier` over it, the entry's code hash and its kernel list's hash. Mainnet refuses each (`checkZirenFinal`).
+    address public constant EXCLUDED_ZIREN_ENTRY = 0x00000000000142412d89F92d9bB215f96Cf8741d;
+    address public constant EXCLUDED_ZIREN_LEG = 0x000000000001a487b4bf52ac31F5F678F6375644;
+    bytes32 public constant EXCLUDED_ZIREN_ENTRY_CODEHASH = 0xebdaade526b4991e772c34295f2174a86f067bd9519f83b7469195235abb864c;
+    bytes32 public constant EXCLUDED_ZIREN_KERNELS_HASH = 0xf245a1134de12b1fcdff6abdf8dc88a84362032a045f6586846a2e80680b3e6b;
     /// @notice The final hash leg's program key, set in this file when the final guest is frozen. Mainnet refuses while it is zero, and
     ///         refuses pins whose `ziren.program_vkey` is any other.
     bytes32 public constant FINAL_ZIREN_PROGRAM_VKEY = 0x00f874bec98d06bcadc18db0b98f7f82fc618cab7302705a6b830fe8fc903b28;
@@ -376,6 +384,7 @@ contract DeployTacitBlocksV2 is Script {
         require(c.forceFee <= 0.01 ether, "FORCE_FEE: above what forcing a spend should cost");
         if (block.chainid == 1) {
             // the places file must be this deployment's own
+            require(!c.create3 || c.places.chain.addr != ALPHA_CHAIN_MAINNET, "places: the chain's place is the live alpha's, give CREATE3_PLACES the new deployment's file");
             // `config()` is not the only way in: a direct `deploy(c)` takes the same canonical inputs, pins and code pins
             checkCanonical(c);
             require(c.create3, "mainnet deploys to the CREATE3 addresses");
@@ -436,7 +445,7 @@ contract DeployTacitBlocksV2 is Script {
 
         verifyDeployment(c, d);
         checkGenesis(c, d);
-        console2.log("canonical config hash (published separately; compare before trusting a deployment):");
+        console2.log("canonical config hash (the runbook publishes it; compare before trusting a deployment):");
         console2.logBytes32(configHash(c));
         console2.log("TacitBlocksV2", address(d.chain));
         console2.log("the TAC a switch would make (SWITCHED_TAC)", d.chain.SWITCHED_TAC());
@@ -531,9 +540,18 @@ contract DeployTacitBlocksV2 is Script {
         requireLensPlaces(c.places);
     }
 
-    /// @notice That the hash leg's inputs are a final build's. `json` (`programs/pins.json`) must record the commit of the guest's runtime
+    /// @notice That the hash leg's inputs are a final build's: neither the entry nor the leg is one of the excluded deployed
+    ///         contracts (as `ZIREN_VERIFIER`, as the entry's place or as the leg's place), the entry's code hash and kernel list's hash
+    ///         are not the excluded pins, and `json` (`programs/pins.json`) records the commit of the guest's runtime
     ///         (`ziren.guest_runtime_commit`, 40 lowercase hex characters). Part of `checkCanonical`; a test script may stand in.
     function checkZirenFinal(Config memory c, string memory json) public view virtual {
+        require(
+            c.shrink != EXCLUDED_ZIREN_ENTRY && c.shrink != EXCLUDED_ZIREN_LEG && c.places.zirenEntry.addr != EXCLUDED_ZIREN_ENTRY,
+            "Ziren entry: an excluded deployed contract"
+        );
+        require(c.places.zirenLeg.addr != EXCLUDED_ZIREN_LEG, "Ziren leg: its place is an excluded deployed contract");
+        require(c.pins.zirenEntry != EXCLUDED_ZIREN_ENTRY_CODEHASH, "Ziren entry: an excluded code hash");
+        require(c.code.zirenKernels != EXCLUDED_ZIREN_KERNELS_HASH, "Ziren entry: an excluded kernel list");
         require(
             vm.keyExistsJson(json, ".ziren.guest_runtime_commit") && _isCommit(vm.parseJsonString(json, ".ziren.guest_runtime_commit")),
             "pins: ziren.guest_runtime_commit is not a 40-hex commit"
@@ -595,7 +613,7 @@ contract DeployTacitBlocksV2 is Script {
     }
 
     /// @notice The hash of every input of a deployment (`Config`, the chain id first): the pins, the code hashes, the places, the
-    ///         tokens, the caps, the timings, the relation and the turns. the deployment documentation publishes the one mainnet is
+    ///         tokens, the caps, the timings, the relation and the turns. `docs/V2-DEPLOY-RUNBOOK.md` publishes the one mainnet is
     ///         to be deployed with; `deploy` and `check` print this one.
     function configHash(Config memory c) public view returns (bytes32) {
         return keccak256(abi.encode(block.chainid, c));
@@ -1173,7 +1191,7 @@ contract DeployTacitBlocksV2 is Script {
         p.zirenTail = _readPlace(json, ".ZirenWhirTail");
         p.zirenClosing = _readPlace(json, ".ZirenClosing");
         // the kernels: ZirenKernel00, ZirenKernel01, ... with no gap. A build's entry calls as many as it has (the build's
-        // `kernel_count`), which need not be the places' count: the places file may hold more slots than a build uses (a
+        // `kernel_count`), which need not be the places' count: the places file may hold more slots than a build uses (the R33
         // candidate has 38 kernels where the file holds 40), and then `ZirenKernelCount` names how many of the first are in use.
         // The entry's kernel count and each kernel's address are checked against these places on deploy and on verify, so a count
         // that is not the build's is refused there, as it was.

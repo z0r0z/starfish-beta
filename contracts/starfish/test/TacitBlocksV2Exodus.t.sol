@@ -216,7 +216,7 @@ abstract contract ExodusWorld is TacitBlocksV2Base {
 
     /// The first moment the freeze is allowed.
     function freezeTime() internal view returns (uint256) {
-        // the oldest unreached entry waited FORCE_DELAY + EXODUS_AFTER: a landing since changes nothing
+        // the oldest unreached entry waited FORCE_DELAY + EXODUS_AFTER: a landing since changes nothing (an outside review's M-1)
         return queuedAt + FORCE + uint256(30 days);
     }
 
@@ -340,8 +340,9 @@ contract TacitBlocksV2ExodusTest is ExodusWorld {
         assertTrue(chain.frozen());
     }
 
-    /// A landing does not reset the clock: the exodus opens on the oldest entry no block has reached, however many blocks land
-    /// reading only the entries ahead of it.
+    /// A landing does not reset the clock (an outside review's M-1): a prover with no competitor that lands a block now and then, each
+    /// time reading only the junk entries ahead of the one that waits, used to keep the exodus shut as long as it liked. Now the oldest
+    /// unreached entry decides: it waits FORCE_DELAY + EXODUS_AFTER at the most, whatever landed since.
     function test_aLandingDoesNotResetTheClock() public {
         for (uint256 i; i < 17; ++i) {
             chain.force(abi.encodePacked(bytes32(0), ETH, uint8(0), bytes1(uint8(i))));
@@ -408,7 +409,7 @@ contract TacitBlocksV2ExodusTest is ExodusWorld {
         assertTrue(chain.frozen());
     }
 
-    /// Whoever proves blocks cannot keep the exodus shut by passing an entry over again and again: each block
+    /// Whoever proves blocks cannot keep the exodus shut by passing an entry over again and again (an outside review): each block
     /// of a run that passes entries over waits twice as long as the one before (7, 14, 28 days), the entry posted again at once
     /// keeps the run going however long the censor waits, and the fourth stall would wait 56 days to pass it over, so EXODUS_AFTER
     /// of it comes first and anyone freezes the chain.

@@ -8,7 +8,7 @@ import {TacitBlocksV2Base} from "./TacitBlocksV2.t.sol";
 /// Times are literals from T0: under via_ir a read of block.timestamp may be made again after a vm.warp.
 contract TacitBlocksV2FloodTest is TacitBlocksV2Base {
     uint256 constant FD = 10 minutes; // the base chain's FORCE_DELAY
-    uint256 constant DUE = T0 + FD + 30 days; // the deadline of an entry posted at T0 with no lag
+    uint256 constant DUE = T0 + FD + 30 days; // the old rule's deadline of an entry posted at T0
     uint256 constant S = 450; // SERVICE_TIME
     uint256 constant FORCED_AT_SLOT = 7;
 
@@ -71,12 +71,12 @@ contract TacitBlocksV2FloodTest is TacitBlocksV2Base {
         assertFalse(_freezable(T0 + 3650 days));
     }
 
-    function test_aLoneEntryFreezesAtTheUnlaggedDeadline() public {
+    function test_aLoneEntryFreezesAsBefore() public {
         _post(1);
         _opensExactlyAt(DUE);
     }
 
-    function testFuzz_neverEarlierThanTheUnlaggedDeadline(uint8 n, uint32 gap, uint8 read, uint40 wait) public {
+    function testFuzz_neverEarlierThanTheOldRule(uint8 n, uint32 gap, uint8 read, uint40 wait) public {
         uint256 count = bound(n, 6, 60);
         uint256 g = bound(gap, 0, 2000);
         uint256 t = T0;
@@ -98,7 +98,7 @@ contract TacitBlocksV2FloodTest is TacitBlocksV2Base {
     function test_aBurstMovesTheHeadsDeadlineByWhatIsAheadOfIt() public {
         _post(400);
         _read(DUE - 1 hours, 100, 0);
-        assertFalse(_freezable(DUE), "the unlagged second");
+        assertFalse(_freezable(DUE), "the old rule's second");
         _opensExactlyAt(DUE + 100 * S);
     }
 
@@ -171,12 +171,12 @@ contract TacitBlocksV2FloodTest is TacitBlocksV2Base {
         _post(400);
         uint256 last = T0 + FD + 24 days;
         _read(last, 399, 0);
-        assertFalse(_freezable(last + 7 days), "past the unlagged second, inside the lag, a day short of the door");
+        assertFalse(_freezable(last + 7 days), "past the old rule's second, inside the lag, a day short of the door");
         _read(last + 7 days, 400, 1);
     }
 
-    /// The run's clause is for what was posted after the run began: a repost, behind junk that gives it a lag, keeps its lag.
-    function test_aPassOverRunDropsTheLag() public {
+    /// The run's clause is for what was posted after the run began: a repost, behind junk that gives it a lag, is on the old rule.
+    function test_aPassOverRunPutsTheOldRuleBack() public {
         _post(400);
         uint256 skipAt = T0 + FD + 7 days;
         _read(skipAt, 300, 1);

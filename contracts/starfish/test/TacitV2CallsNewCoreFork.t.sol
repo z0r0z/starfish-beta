@@ -16,7 +16,7 @@ interface IDai {
     function balanceOf(address who) external view returns (uint256);
 }
 
-/// The router against the NEW core (this `TacitBlocksV2`, with stand-in proof legs as every core test has) on a mainnet fork,
+/// The router against the NEW core (this branch's `TacitBlocksV2`, with stand-in proof legs as every core test has) on a mainnet fork,
 /// with a real Uniswap V2 swap into the real DAI. An exit lands in the block and funds the escrow inside the landing; a keeper runs the
 /// intent; and, when nobody does, the refund after the deadline. Run with `--fork-url`; skipped without a fork.
 contract TacitV2CallsNewCoreForkTest is TacitBlocksV2Base {
@@ -25,7 +25,7 @@ contract TacitV2CallsNewCoreForkTest is TacitBlocksV2Base {
     address constant REAL_DAI = 0x6B175474E89094C44Da98b954EedeAC495271d0F;
 
     TacitV2Calls router;
-    /// Accounts of keys fixed here, checked empty on the fork.
+    /// Accounts of keys fixed here, checked empty on the fork (see `TacitV2CallsForkTest`).
     address user = vm.addr(0xC0FFEE11);
     address refundTo = vm.addr(0xC0FFEE12);
     address keeper = vm.addr(0xC0FFEE13);

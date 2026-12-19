@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# For auditors: builds this source from nothing and compares what it compiles to with programs/pins.json; given an RPC URL, also
+# Builds this source from nothing and compares what it compiles to with programs/pins.json; given an RPC URL, also
 # compares what is deployed at the addresses of script/create3.json. Read only: nothing is signed or sent.
 #
 #   script/verify-pins.sh                 the source against the pins
@@ -16,8 +16,8 @@
 #   - the code hash at the entry's place against `ziren.entry_codehash`, and the (address, code hash) list of the kernels at their
 #     places against `code.ziren_kernels_hash`;
 #   - the deploy script's own `check()`: every contract it makes is the pinned creation code run with the mainnet inputs, at its place.
-# It does NOT rebuild the two guest programs or regenerate the Ziren entry and kernels, and it does not read the creation
-# transactions (the deploy script's `checkCreation`).
+# It does NOT rebuild the two guest programs (programs/pins.sh sp1, programs/pins.sh ziren) or regenerate the Ziren entry and kernels
+# (programs/ziren-entry.sh), and it does not read the creation transactions (docs/V2-DEPLOY-RUNBOOK.md, `checkCreation`).
 # Exit status: 0 everything checked matches, 1 a mismatch, 2 nothing deployed yet at some or all places (source checks passed).
 set -euo pipefail
 RPC=${1:-}
@@ -31,7 +31,8 @@ case "$have" in *"$want"*) ;; *) echo "note: programs/toolchain.json pins foundr
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 echo "== compiling from nothing"
 rm -rf out cache
-if ! forge build > "$tmp/build.log" 2>&1; then tail -40 "$tmp/build.log"; echo "FAIL: forge build"; exit 1; fi
+# the tests are not what is pinned: `--skip test` builds src and script, so a test harness that has fallen behind the contract cannot stop the check
+if ! forge build --skip test > "$tmp/build.log" 2>&1; then tail -40 "$tmp/build.log"; echo "FAIL: forge build"; exit 1; fi
 forge script script/DeployTacitBlocksV2.s.sol:DeployTacitBlocksV2 --sig 'codePins()' > "$tmp/codepins.txt"
 hasher=$(python3 -I -c 'import json; print(json.load(open("out/TacitV2Hasher.sol/TacitV2Hasher.json"))["deployedBytecode"]["object"])')
 hasher=$(cast keccak "$hasher")

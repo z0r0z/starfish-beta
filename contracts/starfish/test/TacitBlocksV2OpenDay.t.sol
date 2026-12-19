@@ -268,7 +268,7 @@ contract TacitBlocksV2OpenDayTest is TacitBlocksV2Base {
         _opensExactlyAt(2, at + 1 hours + FD + 30 days);
     }
 
-    // ── a known limit: a pass-over that does not sweep ──
+    // ── a known limit, older than the day: a pass-over that does not sweep ──
 
     /// The third unreadable entry posted `lead` before the second pass-over, behind four entries a block can read, and a lander
     /// that passes over one entry only and reads the four, leaving it queued and already overdue. Its freeze counts from its
