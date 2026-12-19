@@ -1,0 +1,13 @@
+diff --git a/block/src/tests/engine.rs b/block/src/tests/engine.rs
+index cdf88ab..ae6b4a4 100644
+--- a/block/src/tests/engine.rs
++++ b/block/src/tests/engine.rs
+@@ -829,7 +829,7 @@ impl Model {
+     fn reclaimable(&self, p: &Pending) -> (Result<(), u8>, bool) {
+         let price = Price::of(&self.pools[p.asset], p.asset);
+         let stale = wide(p.amount as u128, price.s) < wide(p.shares as u128, price.p);
+-        let held = self.pools[p.asset].pool as u128 + p.amount as u128;
++        let held = self.pools[p.asset].pool as u128 + self.pools[p.asset].cost(p.asset, p.shares).map_or(u128::MAX, |c| c as u128);
+         let over = held > self.caps[p.asset] as u128 && (self.time >= self.caps_from + TIME_WINDOW || held > self.caps_before[p.asset] as u128);
+         let due = if !(stale || over || self.time >= p.made + RECLAIM_AFTER) {
+             Err(1)

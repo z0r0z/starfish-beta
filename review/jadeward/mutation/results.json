@@ -1,0 +1,560 @@
+{
+ "M00": {
+  "invariant": "-",
+  "line": 163,
+  "mutant": "neutral: bytecode changes, no rule changes",
+  "caught_by": [],
+  "verdict": "baseline"
+ },
+ "M01": {
+  "invariant": "limit4/V3",
+  "line": 796,
+  "mutant": "deposit ignores the cap",
+  "caught_by": [
+   "test_aDepositIsTestedByItsFundedAmountNotItsCost",
+   "test_aPendingDepositHoldsNoRoomUnderTheCap",
+   "test_capsAtTheirEdge",
+   "test_eachAssetsCapRefusesDepositsOver",
+   "test_governanceSetsTheCapsForBlocksFromThen",
+   "test_tacCreditsArePaidInOldTacBeforeTheSwitch"
+  ],
+  "verdict": "caught"
+ },
+ "M02": {
+  "invariant": "V4",
+  "line": 805,
+  "mutant": "deposit does not check what arrived",
+  "caught_by": [
+   "test_aFeeOnTransferTokenIsRefused"
+  ],
+  "verdict": "caught"
+ },
+ "M03": {
+  "invariant": "G7",
+  "line": 828,
+  "mutant": "reclaim of a deposit a queued entry names",
+  "caught_by": [
+   "test_aDepositWhoseSpendIsPassedOverIsQueuedAgainOrReclaimed",
+   "test_afterTheFreezeReclaimsAndWithdrawsPayInFull",
+   "test_forcedDepositOnlyByItsRefundAddress",
+   "test_landsWhatTheBlockProgramMakes"
+  ],
+  "verdict": "caught"
+ },
+ "M04": {
+  "invariant": "G2",
+  "line": 1065,
+  "mutant": "anyone lands inside the leader window",
+  "caught_by": [
+   "test_aCheckThatCannotReadTheTurnDoesNotBurnTheCallersGas",
+   "test_aStrangerSeatStakedInTacLeadsItsSlotAndLandsIt",
+   "test_aWorkerWalletStreamsForTheLeaderInsideTheWindow",
+   "test_backloggedAtItsEdge",
+   "test_leaderOnlyWithinTheWindow",
+   "test_theHouseLeadsAnEpochWhoseSeedWasNeverKept"
+  ],
+  "verdict": "caught"
+ },
+ "M05": {
+  "invariant": "A8",
+  "line": 1076,
+  "mutant": "verifier 1 is never asked",
+  "caught_by": [
+   "test_everyVerifierMustAccept"
+  ],
+  "verdict": "caught"
+ },
+ "M06": {
+  "invariant": "A3",
+  "line": 1081,
+  "mutant": "nullifier list unchecked",
+  "caught_by": [],
+  "verdict": "survived"
+ },
+ "M07": {
+  "invariant": "A3",
+  "line": 1084,
+  "mutant": "anchors need not be known roots",
+  "caught_by": [],
+  "verdict": "survived"
+ },
+ "M08": {
+  "invariant": "D2",
+  "line": 1098,
+  "mutant": "deposit list unchecked against the words",
+  "caught_by": [],
+  "verdict": "survived"
+ },
+ "M09": {
+  "invariant": "D2",
+  "line": 1108,
+  "mutant": "a block takes in a deposit nobody made",
+  "caught_by": [
+   "test_aCopyOfAPendingDepositKeepsNoOneOut",
+   "test_aLandingTakesInTheDepositItNames"
+  ],
+  "verdict": "caught"
+ },
+ "M10": {
+  "invariant": "D2",
+  "line": 1109,
+  "mutant": "a deposit taken in stays pending",
+  "caught_by": [
+   "test_aDepositWhoseSpendIsPassedOverIsQueuedAgainOrReclaimed",
+   "test_aLandingTakesInTheDepositItNames"
+  ],
+  "verdict": "caught"
+ },
+ "M11": {
+  "invariant": "V3",
+  "line": 1118,
+  "mutant": "a deposit may cost more than was paid",
+  "caught_by": [],
+  "verdict": "survived"
+ },
+ "M12": {
+  "invariant": "V3",
+  "line": 1124,
+  "mutant": "take-in ignores the cap",
+  "caught_by": [
+   "test_aPendingDepositHoldsNoRoomUnderTheCap",
+   "test_capsAtTheirEdge",
+   "test_noLandingTakesATacDepositInOnceTheCapIsZeroAndTheWindowHasPassed"
+  ],
+  "verdict": "caught"
+ },
+ "M13": {
+  "invariant": "A3",
+  "line": 1130,
+  "mutant": "exit list unchecked against the words",
+  "caught_by": [],
+  "verdict": "survived"
+ },
+ "M14": {
+  "invariant": "V3",
+  "line": 1148,
+  "mutant": "stated pools need not be the contract count",
+  "caught_by": [
+   "test_aDepositPaysItsCostAndTheRestIsCreditedBack",
+   "test_everyAssetsPoolMustBeWhatTheChainHolds"
+  ],
+  "verdict": "caught"
+ },
+ "M15": {
+  "invariant": "D3",
+  "line": 1240,
+  "mutant": "block need not start from the current state",
+  "caught_by": [
+   "test_checkAgreesWithLandOnEveryWordItReads",
+   "test_notOnTopRefused"
+  ],
+  "verdict": "caught"
+ },
+ "M16": {
+  "invariant": "G1",
+  "line": 1244,
+  "mutant": "block time may go backwards",
+  "caught_by": [
+   "test_blockTimesNeverGoBack"
+  ],
+  "verdict": "caught"
+ },
+ "M17": {
+  "invariant": "A2",
+  "line": 1247,
+  "mutant": "any spend relation",
+  "caught_by": [
+   "test_checkAgreesWithLandOnEveryWordItReads",
+   "test_notOnTopRefused"
+  ],
+  "verdict": "caught"
+ },
+ "M18": {
+  "invariant": "G1",
+  "line": 1249,
+  "mutant": "queue hash unchecked",
+  "caught_by": [
+   "test_aCountTheQueueDoesNotBearOutIsRefused",
+   "test_checkAgreesWithLandOnEveryWordItReads"
+  ],
+  "verdict": "caught"
+ },
+ "M19": {
+  "invariant": "G3",
+  "line": 1257,
+  "mutant": "pass-over without the chain being stuck",
+  "caught_by": [
+   "test_aBlockPassesAnEntryOverOnlyOnceTheChainIsStuck",
+   "test_aCensorPassingAnEntryOverRunsIntoTheExodus",
+   "test_aFloodedQueueIsNoStuckChain",
+   "test_anIdleChainPassesNoFreshEntryOver",
+   "test_anotherDayNeedsAWholeStall",
+   "test_eachPartOfTheStuckRuleBinds"
+  ],
+  "verdict": "caught"
+ },
+ "M20": {
+  "invariant": "limit",
+  "line": 1263,
+  "mutant": "caps word unchecked",
+  "caught_by": [
+   "test_checkAgreesWithLandOnEveryWordItReads",
+   "test_governanceSetsTheCapsForBlocksFromThen"
+  ],
+  "verdict": "caught"
+ },
+ "M21": {
+  "invariant": "G1",
+  "line": 1270,
+  "mutant": "one overdue entry per block is enough",
+  "caught_by": [
+   "test_aBlockMustReadAtMostFourOverdueEntries",
+   "test_anEntryOverdueByTheClockIsReached",
+   "test_entriesPassedOverCountNothingTowardMaxForced",
+   "test_maxForcedAtItsEdge",
+   "test_theSkipCasesReachEveryOutcome"
+  ],
+  "verdict": "caught"
+ },
+ "M22": {
+  "invariant": "G2",
+  "line": 1272,
+  "mutant": "a backlog landing may read nothing",
+  "caught_by": [
+   "test_aBacklogLandingReachesPastTheBacklog"
+  ],
+  "verdict": "caught"
+ },
+ "M23": {
+  "invariant": "V5",
+  "line": 1314,
+  "mutant": "withdraw does not clear the credit",
+  "caught_by": [
+   "test_aCreditedExitIsPulledByTheRun",
+   "test_anExitToAWalletThatWritesStorageIsCreditedAndPulled",
+   "test_exitsCreditAndWithdrawPaysEveryAsset",
+   "test_landsTheProgramsRandomRuns",
+   "test_severalEntriesOneSkippedOnePendingDepositThenTheFreeze",
+   "test_tacCreditsArePaidInOldTacBeforeTheSwitch"
+  ],
+  "verdict": "caught"
+ },
+ "M24": {
+  "invariant": "V5",
+  "line": 1312,
+  "mutant": "withdraw to a dead end",
+  "caught_by": [
+   "test_anExitToADeadEndIsLockedForGood",
+   "test_nothingIsPaidWhereItCannotBePassedOn",
+   "test_theSwitchedSupplyIsWhatTheChainOwes"
+  ],
+  "verdict": "caught"
+ },
+ "M25": {
+  "invariant": "G5",
+  "line": 1361,
+  "mutant": "anyone freezes at any time",
+  "caught_by": [
+   "test_aBlockThatPassesAnEntryOverDoesNotResetTheClock",
+   "test_aBurstAlreadyReadEarnsNothingForWhoComesAfter",
+   "test_aBurstMovesTheHeadsDeadlineByWhatIsAheadOfIt",
+   "test_aCensorPassingAnEntryOverRunsIntoTheExodus",
+   "test_aCensorsExtraHoldIsBounded",
+   "test_aLandingDoesNotResetTheClock"
+  ],
+  "verdict": "caught"
+ },
+ "M26": {
+  "invariant": "G6",
+  "line": 1362,
+  "mutant": "freeze on any state bytes",
+  "caught_by": [
+   "test_freezeTakesTheStateBytesOnce"
+  ],
+  "verdict": "caught"
+ },
+ "M27": {
+  "invariant": "A4",
+  "line": 1436,
+  "mutant": "bind without the reveal delay",
+  "caught_by": [
+   "test_bindingNeedsTheFreezeAndAnOldEnoughCommitment"
+  ],
+  "verdict": "caught"
+ },
+ "M28": {
+  "invariant": "A4",
+  "line": 1439,
+  "mutant": "a later commitment takes a binding",
+  "caught_by": [
+   "test_aCopierNeverOvertakesTheOwner",
+   "test_aPayoutDoesNotFixACopiersBinding"
+  ],
+  "verdict": "caught"
+ },
+ "M29": {
+  "invariant": "A4",
+  "line": 1455,
+  "mutant": "exit without the settle period",
+  "caught_by": [
+   "test_anEarlierCommitmentTakesTheBindingBack"
+  ],
+  "verdict": "caught"
+ },
+ "M30": {
+  "invariant": "D4",
+  "line": 1481,
+  "mutant": "a note exits twice",
+  "caught_by": [
+   "test_aBatchWhoseNoteExitedAheadOfItPaysTheRest",
+   "test_aNoteExitsOnce",
+   "test_aPayoutDoesNotFixACopiersBinding",
+   "test_everyUnspentNoteExitsAndPaysItsShare",
+   "test_reach",
+   "test_theExodusPaysEveryUnspentNoteOfTheBlockProgramsChain"
+  ],
+  "verdict": "caught"
+ },
+ "M31": {
+  "invariant": "D4",
+  "line": 1478,
+  "mutant": "spent-note witness: low value unchecked",
+  "caught_by": [
+   "test_aSpentNoteNeverExits"
+  ],
+  "verdict": "caught"
+ },
+ "M32": {
+  "invariant": "V7",
+  "line": 1487,
+  "mutant": "exodus exits past the pool",
+  "caught_by": [
+   "test_exodus_exits_never_exceed_the_pool"
+  ],
+  "verdict": "caught"
+ },
+ "M33": {
+  "invariant": "V5",
+  "line": 1020,
+  "mutant": "refund of a fee a block already paid",
+  "caught_by": [
+   "test_severalEntriesOneSkippedOnePendingDepositThenTheFreeze",
+   "test_theEscrowOfEntriesPassedOverIsNoPartOfTheExodus",
+   "test_theFreezeReturnsTheEscrowOfEntriesNoBlockTook"
+  ],
+  "verdict": "caught"
+ },
+ "M34": {
+  "invariant": "V5",
+  "line": 1021,
+  "mutant": "a forced fee is refunded twice",
+  "caught_by": [
+   "test_escrowPosterAndLagShareAWord",
+   "test_refund_forced_pays_once",
+   "test_theFreezeReturnsTheEscrowOfEntriesNoBlockTook"
+  ],
+  "verdict": "caught"
+ },
+ "M35": {
+  "invariant": "A9",
+  "line": 656,
+  "mutant": "verifier 0 dropped from a live chain",
+  "caught_by": [
+   "test_theFirstVerifierDropsOnlyWhenTheChainIsStuck",
+   "test_theHashLegDoesNotDropOnAnIdleChain",
+   "test_theHashLegDropsOnlyFromARetiredChainLeftStuck"
+  ],
+  "verdict": "caught"
+ },
+ "M36": {
+  "invariant": "A9",
+  "line": 652,
+  "mutant": "drop without the notice period",
+  "caught_by": [
+   "test_dropAtItsEdge",
+   "test_droppingTheSecondVerifierTakesNoticeThenLeavesTheFirst"
+  ],
+  "verdict": "caught"
+ },
+ "M37": {
+  "invariant": "V6",
+  "line": 747,
+  "mutant": "TAC switched with deposits pending",
+  "caught_by": [
+   "test_theSwitchWaitsForPendingTac",
+   "test_theSwitchedTacIsWhereTheChainSaidAtDeployment"
+  ],
+  "verdict": "caught"
+ },
+ "M38": {
+  "invariant": "A10",
+  "line": 745,
+  "mutant": "TAC switched twice",
+  "caught_by": [
+   "test_switchTacMakesTheTokenFromTheCodeTheChainKept",
+   "test_tacSwitchMovesTheChainToAFullyBackedNewTac"
+  ],
+  "verdict": "caught"
+ },
+ "M39": {
+  "invariant": "G7",
+  "line": 959,
+  "mutant": "anyone ties a queued entry to a deposit",
+  "caught_by": [],
+  "verdict": "survived"
+ },
+ "M40": {
+  "invariant": "G7",
+  "line": 960,
+  "mutant": "a deposit named by two queued entries",
+  "caught_by": [
+   "test_aDepositWhoseSpendIsPassedOverIsQueuedAgainOrReclaimed",
+   "test_landsTheProgramsRandomRuns"
+  ],
+  "verdict": "caught"
+ },
+ "M41": {
+  "invariant": "limit",
+  "line": 964,
+  "mutant": "forced entries posted for free",
+  "caught_by": [
+   "test_aForcedEntryEscrowsAtLeastTheFee",
+   "test_forceNeedsTheLeastEscrowOfTheDay"
+  ],
+  "verdict": "caught"
+ },
+ "M42": {
+  "invariant": "A2",
+  "line": 1136,
+  "mutant": "exit to a malformed address",
+  "caught_by": [],
+  "verdict": "survived"
+ },
+ "M43": {
+  "invariant": "G8",
+  "line": 1217,
+  "mutant": "payout pushed to a dead end",
+  "caught_by": [
+   "test_anExitToADeadEndIsLockedForGood"
+  ],
+  "verdict": "caught"
+ },
+ "M44": {
+  "invariant": "V7",
+  "line": 1376,
+  "mutant": "freeze sets pending deposits aside for exits",
+  "caught_by": [
+   "invariant_everythingOwedIsHeld",
+   "test_aShortfallScalesEveryExitAlike"
+  ],
+  "verdict": "caught"
+ },
+ "M45": {
+  "invariant": "V5",
+  "line": 1169,
+  "mutant": "a block is paid the fee of entries it passed over",
+  "caught_by": [
+   "test_theEscrowOfEntriesPassedOverIsNoPartOfTheExodus",
+   "test_theEscrowOfEntriesPassedOverIsPaidToNoOne"
+  ],
+  "verdict": "caught"
+ },
+ "M46": {
+  "invariant": "G7",
+  "line": 787,
+  "mutant": "deposit refundable to a dead end",
+  "caught_by": [
+   "test_nothingIsPaidWhereItCannotBePassedOn",
+   "test_theSwitchedTacIsWhereTheChainSaidAtDeployment"
+  ],
+  "verdict": "caught"
+ },
+ "M47": {
+  "invariant": "A2",
+  "line": 1246,
+  "mutant": "fees named to a dead end",
+  "caught_by": [
+   "test_aBlockPayingItsTipsToADeadEndIsRefused"
+  ],
+  "verdict": "caught"
+ },
+ "M48": {
+  "invariant": "A10",
+  "line": 502,
+  "mutant": "anyone is governance",
+  "caught_by": [
+   "test_droppingTheSecondVerifierTakesNoticeThenLeavesTheFirst",
+   "test_governanceSetsTheCapsForBlocksFromThen",
+   "test_tacSwitchMovesTheChainToAFullyBackedNewTac"
+  ],
+  "verdict": "caught"
+ },
+ "M49": {
+  "invariant": "R3",
+  "line": 493,
+  "mutant": "no reentrancy lock",
+  "caught_by": [
+   "test_aTokenThatCallsBackWhileItPaysCannotReenter",
+   "test_freezeAndRefundForcedAreLockedWhileTheChainCalls"
+  ],
+  "verdict": "caught"
+ },
+ "M50": {
+  "invariant": "V3",
+  "line": 1300,
+  "mutant": "moves may pass the pool (underflow aside)",
+  "caught_by": [
+   "test_movesThatAreNotTheWordsOrPayTooMuchAreRefused"
+  ],
+  "verdict": "caught"
+ },
+ "M51": {
+  "invariant": "G9",
+  "line": 786,
+  "mutant": "deposits after retirement",
+  "caught_by": [
+   "test_aRetiredChainStrandsNothing",
+   "test_retireStopsDepositsOnly"
+  ],
+  "verdict": "caught"
+ },
+ "M52": {
+  "invariant": "V7",
+  "line": 1489,
+  "mutant": "exodus pays face value whatever was set aside",
+  "caught_by": [
+   "test_aShortfallScalesEveryExitAlike"
+  ],
+  "verdict": "caught"
+ },
+ "M53": {
+  "invariant": "G4",
+  "line": 1396,
+  "mutant": "freeze before the 30 days",
+  "caught_by": [
+   "test_aBlockThatPassesAnEntryOverDoesNotResetTheClock",
+   "test_aCensorPassingAnEntryOverRunsIntoTheExodus",
+   "test_aCensorsExtraHoldIsBounded",
+   "test_aLoneEntryFreezesAtTheUnlaggedDeadline",
+   "test_aPassOverRunDropsTheLag",
+   "test_aQueueReadAtTheServiceRateIsNeverFreezable"
+  ],
+  "verdict": "caught"
+ },
+ "M54": {
+  "invariant": "A9",
+  "line": 627,
+  "mutant": "a drop of the last verifier can be scheduled",
+  "caught_by": [
+   "test_droppingTheSecondVerifierTakesNoticeThenLeavesTheFirst"
+  ],
+  "verdict": "caught"
+ },
+ "M55": {
+  "invariant": "A9",
+  "line": 655,
+  "mutant": "the last verifier can be dropped",
+  "caught_by": [],
+  "verdict": "survived"
+ }
+}
