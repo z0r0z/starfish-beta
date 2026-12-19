@@ -1,5 +1,7 @@
 # Checklist
 
+> **Status since deployment.** This is the list the reviewers worked from before the deployment; the beta has been live since December 16, 2026. Part of it was re-run against mainnet by JadeWard on December 19, 2026 (`review/jadeward/`, summary, section 7), and the compiled-code and deployed-code checks can be repeated with `contracts/starfish/script/verify-pins.sh <RPC URL>`. Operator settings named here, for example `BLOCK_KEYS=6`, were the launch values for the review: operators tune them, and they are not part of the immutable contracts.
+
 ## Final: review now
 
 - [ ] Block program: `block/src/`

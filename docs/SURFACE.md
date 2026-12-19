@@ -4,6 +4,8 @@ Everything that is fixed once the beta is deployed. Paths are under `contracts/s
 
 Status: **final** = review it as is. **pending** = will change or be filled in before deploy and arrives as a delta.
 
+> **Status since deployment.** The beta has been live since December 16, 2026 (block 26,645,808). Read from the deployed core and its turn-order contract at block 26,666,596, these values are as the tables below state: governance, leader window, force delay, minimum forced length, force fee, `SPEND_VK`, TAC, DAI, wstETH, house seats (10), and, on the turn-order contract, seat stake (1,000 TAC) and slot length (50 blocks). The initial caps are the launch caps: governance can change caps and has raised them, so read `capOf(asset)` for the current value. JadeWard compared the deployment with the pins on December 19, 2026 (`review/jadeward/`, summary, section 7). Rows marked **pending** or "confirm on deploy day" were items before deployment.
+
 `contracts/starfish/script/verify-pins.sh` compiles this source and compares it with the pins; given a mainnet RPC URL it also compares the deployed contracts.
 
 ## Contracts

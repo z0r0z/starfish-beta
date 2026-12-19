@@ -1,6 +1,6 @@
 # Ziren verifier leg
 
-Unreleased beta. Private.
+Public. This is the Ziren verifier leg of the beta deployed on mainnet on December 16, 2026. JadeWard's review of this leg, and what it did not cover, is in `../review/jadeward/` (summary, sections 8 and 9).
 
 ## What to verify
 
