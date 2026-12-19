@@ -1,0 +1,4 @@
+Ran 1 test for test/TacitBlocksV2Fuzz.t.sol:TacitBlocksV2FuzzTest
+[PASS] testFuzz_exitsArePaidAsTheBlockLands(uint256,uint256,uint256,address) (runs: 20000, μ: 837271, ~: 864645)
+Suite result: ok. 1 passed; 0 failed; 0 skipped; finished in 2.84s (2.83s CPU time)
+Ran 1 test suite in 2.84s (2.84s CPU time): 1 tests passed, 0 failed, 0 skipped (1 total tests)

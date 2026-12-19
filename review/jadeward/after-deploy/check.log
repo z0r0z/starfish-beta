@@ -1,0 +1,6 @@
+No files changed, compilation skipped
+Script ran successfully.
+== Logs ==
+  canonical config hash:
+  0x4d5e41c1b1a8144db460d3c4bca8216187aa6119dd6ad3f5a3808835fe85578a
+  every contract is the pinned code run with the inputs given, and holds them (genesis storage is checked only by deploy, at genesis, and only in part: read the creation transaction)
