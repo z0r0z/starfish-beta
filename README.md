@@ -80,6 +80,8 @@ script/verify-pins.sh <mainnet RPC URL>  # compiles this source from nothing; co
 
 `verify-pins.sh` is read only. It does not rebuild the two guest programs (`programs/pins.sh`) or regenerate the Ziren entry and kernels (`programs/ziren-entry.sh`); the [reproduction guide](https://github.com/z0r0z/tacit/blob/main/docs/REPRODUCE-BETA.md) walks through those, and [`docs/REPRODUCE.md`](docs/REPRODUCE.md) covers the build and the tests.
 
+**Last run.** December 19, 2026, 21:43 UTC, on a fresh clone of this repository at `138782a`, with forge 1.5.1 and solc 0.8.39, reading Ethereum mainnet. It exited 0 and ended with "source and deployed contracts match the pins". All 12 pinned creation-code hashes equal `programs/pins.json`. The Hasher's runtime code, the Ziren program key and the Ziren entry fixture equal their pins. All 50 addresses in `script/create3.json` hold code, the code hash at the Ziren entry's address and the hash over the 36 Ziren kernels equal their pins, and the deploy script's own `check()` passed. The output is in [`docs/verify-pins-2026-12-19.log`](docs/verify-pins-2026-12-19.log); a run of yours should print the same hashes.
+
 The machine-checked work (Lean, Halmos, fuzzing, mutation) and what it does not cover are in [`contracts/starfish/fv/OVERVIEW.md`](contracts/starfish/fv/OVERVIEW.md) and [`contracts/starfish/fv/RESULTS.md`](contracts/starfish/fv/RESULTS.md).
 
 ## What a reviewer is asked to verify
